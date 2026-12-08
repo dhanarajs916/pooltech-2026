@@ -1,0 +1,6 @@
+{
+  "name": "PoolTech International",
+  "description": "Luxury swimming pool design, engineering, construction, and maintenance across Oman, the Middle East, and India.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

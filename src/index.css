@@ -1,0 +1,55 @@
+@import "tailwindcss";
+
+@theme {
+  --font-display: "Outfit", ui-sans-serif, system-ui, sans-serif;
+  --font-sans: "Plus Jakarta Sans", ui-sans-serif, system-ui, sans-serif;
+}
+
+@layer base {
+  html {
+    font-family: var(--font-sans);
+    scroll-padding-top: 5rem;
+  }
+
+  h1, h2, h3, .font-display {
+    font-family: var(--font-display);
+  }
+}
+
+.hatch-pattern {
+  background-image: repeating-linear-gradient(
+    -35deg,
+    rgba(0, 140, 230, 0.06) 0px,
+    rgba(0, 140, 230, 0.06) 1px,
+    transparent 1px,
+    transparent 7px
+  );
+}
+
+.heading-who-we-are {
+  font-family: 'Poppins', ui-sans-serif, system-ui, sans-serif;
+  font-style: normal;
+  font-weight: 500;
+  background: linear-gradient(99.46deg, #005CFC 41.45%, #13A0DC 60.05%);
+  -webkit-background-clip: text;
+  background-clip: text;
+  -webkit-text-fill-color: transparent;
+  color: transparent;
+}
+
+.heading-what-we-offer {
+  font-family: 'Poppins', ui-sans-serif, system-ui, sans-serif;
+  font-style: normal;
+  font-weight: 500;
+  background: linear-gradient(99.46deg, #005CFC 10%, #13A0DC 85%);
+  -webkit-background-clip: text;
+  background-clip: text;
+  -webkit-text-fill-color: transparent;
+  color: transparent;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+}
