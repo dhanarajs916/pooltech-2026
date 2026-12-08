@@ -1,5 +1,6 @@
 import { useState, useEffect, type FormEvent } from 'react';
 import { Headphones, Mail, PhoneCall, CheckCircle2, AlertCircle } from 'lucide-react';
+import Reveal from './Reveal';
 
 interface ContactSectionProps {
   prefilledSubject?: string;
@@ -97,7 +98,7 @@ export default function ContactSection({ prefilledSubject }: ContactSectionProps
 
       <div className="relative z-10 max-w-5xl mx-auto">
         {/* Heading & Subtitle */}
-        <div className="text-center max-w-xl mx-auto">
+        <Reveal className="text-center max-w-xl mx-auto">
           <h2
             style={{ fontFamily: "'Poppins', ui-sans-serif, system-ui, sans-serif" }}
             className="text-3xl sm:text-4xl font-medium text-[#005A9C] tracking-tight text-balance"
@@ -107,10 +108,13 @@ export default function ContactSection({ prefilledSubject }: ContactSectionProps
           <p className="mt-3 text-sm sm:text-base text-slate-700 leading-relaxed">
             Our dedicated team is ready to assist—share your requirements, and we&apos;ll provide expert guidance and reliable support.
           </p>
-        </div>
+        </Reveal>
 
         {/* Split Contact Card */}
-        <div className="mt-10 rounded-3xl overflow-hidden bg-white shadow-xl shadow-sky-950/10 border border-sky-100/80 grid grid-cols-1 lg:grid-cols-12 items-stretch">
+        <Reveal
+          delay={0.1}
+          className="mt-10 rounded-3xl overflow-hidden bg-white shadow-xl shadow-sky-950/10 border border-sky-100/80 grid grid-cols-1 lg:grid-cols-12 items-stretch"
+        >
           {/* Left 5 Columns: Contact Information Panel */}
           <div className="lg:col-span-5 relative p-7 sm:p-9 text-white flex flex-col justify-between overflow-hidden bg-[#0652A3]">
             <img
@@ -355,7 +359,7 @@ export default function ContactSection({ prefilledSubject }: ContactSectionProps
               </form>
             )}
           </div>
-        </div>
+        </Reveal>
       </div>
     </section>
   );

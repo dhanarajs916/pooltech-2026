@@ -1,10 +1,13 @@
 import { useState, useEffect, useCallback } from 'react';
+import { MotionConfig } from 'motion/react';
 import Navbar from './components/Navbar';
 import HeroSection from './components/HeroSection';
 import ServicesSection from './components/ServicesSection';
 import ProjectsSection from './components/ProjectsSection';
+import TestimonialsSection from './components/TestimonialsSection';
 import ContactSection from './components/ContactSection';
 import Footer from './components/Footer';
+import ScrollControls from './components/ScrollControls';
 
 const SECTION_IDS = ['home', 'about', 'services', 'gallery', 'contact'] as const;
 
@@ -52,25 +55,29 @@ export default function App() {
   }, []);
 
   return (
-    <div className="min-h-screen flex flex-col bg-white text-slate-800">
-      <Navbar activeSection={activeSection} onNavigate={navigateTo} />
-      <main className="flex-1">
-        <HeroSection
-          onExploreClick={() => navigateTo('#gallery')}
-          onConsultClick={() => handleConsultClick('New Pool Consultation')}
-        />
-        <ServicesSection
-          onExplorePools={() => navigateTo('#gallery')}
-          onRequestConsultation={(topic) => handleConsultClick(topic)}
-        />
-        <ProjectsSection
-          onRequestSimilar={(projectName) =>
-            handleConsultClick(`Similar project to ${projectName}`)
-          }
-        />
-        <ContactSection prefilledSubject={contactSubject} />
-      </main>
-      <Footer onNavigate={navigateTo} />
-    </div>
+    <MotionConfig reducedMotion="user">
+      <div className="min-h-screen flex flex-col bg-white text-slate-800">
+        <ScrollControls />
+        <Navbar activeSection={activeSection} onNavigate={navigateTo} />
+        <main className="flex-1">
+          <HeroSection
+            onExploreClick={() => navigateTo('#gallery')}
+            onConsultClick={() => handleConsultClick('New Pool Consultation')}
+          />
+          <ServicesSection
+            onExplorePools={() => navigateTo('#gallery')}
+            onRequestConsultation={(topic) => handleConsultClick(topic)}
+          />
+          <ProjectsSection
+            onRequestSimilar={(projectName) =>
+              handleConsultClick(`Similar project to ${projectName}`)
+            }
+          />
+          <TestimonialsSection />
+          <ContactSection prefilledSubject={contactSubject} />
+        </main>
+        <Footer onNavigate={navigateTo} />
+      </div>
+    </MotionConfig>
   );
 }

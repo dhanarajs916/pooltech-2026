@@ -1,5 +1,6 @@
 import { useState } from 'react';
 import { SERVICE_PILLARS } from '../data/pooltechData';
+import Reveal from './Reveal';
 
 interface ServicesSectionProps {
   onExplorePools: () => void;
@@ -23,11 +24,51 @@ export default function ServicesSection({
         alt=""
         aria-hidden="true"
         referrerPolicy="no-referrer"
-        className="absolute inset-x-0 bottom-0 w-full h-[90%] sm:h-[86%] object-fill pointer-events-none select-none"
+        className="absolute inset-x-0 bottom-0 w-full h-[90%] sm:h-[86%] object-fill origin-bottom animate-wave-swell pointer-events-none select-none"
       />
 
+      {/* Seamless Animated Water-Wave Layers for "What We Offer ?" */}
+      <div
+        aria-hidden="true"
+        className="absolute inset-x-0 bottom-0 h-[66%] sm:h-[60%] overflow-hidden pointer-events-none select-none"
+      >
+        <svg
+          viewBox="0 0 2880 320"
+          fill="none"
+          xmlns="http://www.w3.org/2000/svg"
+          preserveAspectRatio="none"
+          className="absolute inset-x-0 top-0 w-[200%] h-36 sm:h-48 animate-wave-reverse opacity-55"
+        >
+          <path
+            d="M0 56 C60 22, 180 22, 240 56 S420 90, 480 56 S660 22, 720 56 S900 90, 960 56 S1140 22, 1200 56 S1380 90, 1440 56 S1620 22, 1680 56 S1860 90, 1920 56 S2100 22, 2160 56 S2340 90, 2400 56 S2580 22, 2640 56 S2820 90, 2880 56 V320 H0 Z"
+            fill="#CFEAFF"
+            fillOpacity="0.48"
+          />
+          <path
+            d="M0 56 C60 22, 180 22, 240 56 S420 90, 480 56 S660 22, 720 56 S900 90, 960 56 S1140 22, 1200 56 S1380 90, 1440 56 S1620 22, 1680 56 S1860 90, 1920 56 S2100 22, 2160 56 S2340 90, 2400 56 S2580 22, 2640 56 S2820 90, 2880 56"
+            stroke="#A5DBFF"
+            strokeOpacity="0.55"
+            strokeWidth="2"
+          />
+        </svg>
+
+        <svg
+          viewBox="0 0 2880 320"
+          fill="none"
+          xmlns="http://www.w3.org/2000/svg"
+          preserveAspectRatio="none"
+          className="absolute inset-x-0 top-8 sm:top-12 w-[200%] h-40 sm:h-52 animate-wave-slow opacity-65"
+        >
+          <path
+            d="M0 50 C90 16, 270 16, 360 50 S630 84, 720 50 S990 16, 1080 50 S1350 84, 1440 50 S1710 16, 1800 50 S2070 84, 2160 50 S2430 16, 2520 50 S2790 84, 2880 50 V320 H0 Z"
+            fill="#DEF0FF"
+            fillOpacity="0.52"
+          />
+        </svg>
+      </div>
+
       {/* Top: Who We Are */}
-      <div className="relative z-10 max-w-5xl mx-auto px-4 sm:px-6 lg:px-8 pt-14 sm:pt-20 pb-10 sm:pb-12 text-center">
+      <Reveal className="relative z-10 max-w-5xl mx-auto px-4 sm:px-6 lg:px-8 pt-14 sm:pt-20 pb-10 sm:pb-12 text-center">
         <h2 className="heading-who-we-are text-3xl sm:text-4xl tracking-tight text-balance inline-block">
           Who We Are
         </h2>
@@ -43,7 +84,7 @@ export default function ServicesSection({
             Explore Our Pools
           </button>
         </div>
-      </div>
+      </Reveal>
 
       {/* Bottom: What We Offer ? (Strict Staggered 2-Column + Narrative Split) */}
       <div
@@ -52,7 +93,7 @@ export default function ServicesSection({
       >
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-12 items-center">
           {/* Left 6 Columns: Staggered 4-Step Cards with Overlapping Wave Graphic */}
-          <div className="lg:col-span-6">
+          <Reveal delay={0.08} className="lg:col-span-6">
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 items-start">
               {/* Left Column: Cards 1 & 3 */}
               <div className="grid grid-cols-1 gap-4 sm:pt-4">
@@ -143,10 +184,10 @@ export default function ServicesSection({
                 })}
               </div>
             </div>
-          </div>
+          </Reveal>
 
           {/* Right 6 Columns: What We Offer ? Narrative */}
-          <div className="lg:col-span-6 lg:pl-4">
+          <Reveal delay={0.16} className="lg:col-span-6 lg:pl-4">
             <h2 className="heading-what-we-offer text-3xl sm:text-4xl tracking-tight text-balance inline-block">
               What We Offer ?
             </h2>
@@ -173,29 +214,37 @@ export default function ServicesSection({
                 Get Free Consultation
               </button>
             </div>
-          </div>
+          </Reveal>
         </div>
       </div>
 
       {/* Bottom Scalloped Wave Transition into Projects Section */}
       <div
         aria-hidden="true"
-        className="relative z-10 -mt-12 sm:-mt-16 pointer-events-none leading-none"
+        className="relative z-10 -mt-12 sm:-mt-16 pointer-events-none leading-none overflow-hidden h-14 sm:h-20"
       >
         <svg
-          viewBox="0 0 1440 84"
+          viewBox="0 0 2880 84"
           fill="none"
           xmlns="http://www.w3.org/2000/svg"
-          className="w-full h-14 sm:h-20"
+          className="absolute inset-y-0 left-0 w-[200%] h-full animate-wave-reverse"
           preserveAspectRatio="none"
         >
           <path
-            d="M0 40C140 12 290 56 450 28C610 0 770 46 950 24C1120 4 1280 48 1440 20V84H0V40Z"
+            d="M0 32 C90 8, 270 8, 360 32 S630 56, 720 32 S990 8, 1080 32 S1350 56, 1440 32 S1710 8, 1800 32 S2070 56, 2160 32 S2430 8, 2520 32 S2790 56, 2880 32 V84 H0 Z"
             fill="#FFFFFF"
             fillOpacity="0.55"
           />
+        </svg>
+        <svg
+          viewBox="0 0 2880 84"
+          fill="none"
+          xmlns="http://www.w3.org/2000/svg"
+          className="absolute inset-y-0 left-0 w-[200%] h-full animate-wave-slow"
+          preserveAspectRatio="none"
+        >
           <path
-            d="M0 54C160 22 330 68 510 38C690 8 860 58 1040 32C1200 10 1330 48 1440 30V84H0V54Z"
+            d="M0 44 C60 20, 180 20, 240 44 S420 68, 480 44 S660 20, 720 44 S900 68, 960 44 S1140 20, 1200 44 S1380 68, 1440 44 S1620 20, 1680 44 S1860 68, 1920 44 S2100 20, 2160 44 S2340 68, 2400 44 S2580 20, 2640 44 S2820 68, 2880 44 V84 H0 Z"
             fill="#FFFFFF"
           />
         </svg>

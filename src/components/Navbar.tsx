@@ -1,4 +1,5 @@
 import { useState, useEffect } from 'react';
+import { motion, AnimatePresence } from 'motion/react';
 import { Menu, X } from 'lucide-react';
 import { NAV_LINKS } from '../data/pooltechData';
 
@@ -66,7 +67,7 @@ export default function Navbar({ activeSection, onNavigate }: NavbarProps) {
       className={`fixed top-0 inset-x-0 z-50 transition-all duration-200 ${
         pastHero
           ? 'bg-white/90 backdrop-blur-md border-b border-sky-100 shadow-sm'
-          : 'bg-gradient-to-b from-black/80 via-black/40 to-transparent'
+          : 'bg-gradient-to-b from-black/90 via-black/55 to-transparent'
       }`}
     >
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-20 flex items-center justify-between gap-4 lg:gap-8">
@@ -119,16 +120,32 @@ export default function Navbar({ activeSection, onNavigate }: NavbarProps) {
         {/* Zone 3: Flags + Let's Talk Section & Mobile Toggle */}
         <div className="flex items-center gap-3 shrink-0">
           <div className="hidden sm:flex items-center gap-2.5">
-            {/* Country Switch Flags */}
-            <div className="flex items-center gap-1.5 shrink-0" role="group" aria-label="Select regional contact">
-              <button
+            {/* Overlapping Country Switch Flags (Smooth orbital glide: active front-right at 100%, inactive behind-left dimmed) */}
+            <div
+              className="relative w-[54px] h-8 shrink-0"
+              role="group"
+              aria-label="Select regional contact"
+            >
+              <motion.button
                 type="button"
                 onClick={() => setRegion('india')}
                 aria-label="Switch to India contact (+91 977 816 4809)"
                 aria-pressed={region === 'india'}
-                className={`w-8 h-8 rounded-full overflow-hidden transition-transform duration-150 cursor-pointer focus-visible:outline-2 focus-visible:outline-sky-400 ${
-                  region === 'india' ? 'ring-2 ring-[#008CE6] scale-105' : 'opacity-85 hover:opacity-100'
-                }`}
+                initial={false}
+                animate={{
+                  x: region === 'india' ? 22 : 0,
+                  scale: region === 'india' ? 1 : 0.94,
+                  opacity: region === 'india' ? 1 : 0.72,
+                  filter: region === 'india' ? 'brightness(1)' : 'brightness(0.58)',
+                  zIndex: region === 'india' ? 20 : 10,
+                }}
+                whileHover={
+                  region === 'india'
+                    ? undefined
+                    : { opacity: 0.92, filter: 'brightness(0.78)' }
+                }
+                transition={{ duration: 0.32, ease: [0.22, 1, 0.36, 1] }}
+                className="absolute left-0 top-0 w-8 h-8 rounded-full overflow-hidden cursor-pointer focus-visible:outline-2 focus-visible:outline-sky-400"
               >
                 <img
                   src="/assets/aistudio/flag_1_6ce00f70.png"
@@ -136,15 +153,27 @@ export default function Navbar({ activeSection, onNavigate }: NavbarProps) {
                   referrerPolicy="no-referrer"
                   className="w-full h-full object-cover"
                 />
-              </button>
-              <button
+              </motion.button>
+              <motion.button
                 type="button"
                 onClick={() => setRegion('oman')}
                 aria-label="Switch to Oman contact (+968 9764 3424)"
                 aria-pressed={region === 'oman'}
-                className={`w-8 h-8 rounded-full overflow-hidden transition-transform duration-150 cursor-pointer focus-visible:outline-2 focus-visible:outline-sky-400 ${
-                  region === 'oman' ? 'ring-2 ring-[#008CE6] scale-105' : 'opacity-85 hover:opacity-100'
-                }`}
+                initial={false}
+                animate={{
+                  x: region === 'oman' ? 22 : 0,
+                  scale: region === 'oman' ? 1 : 0.94,
+                  opacity: region === 'oman' ? 1 : 0.72,
+                  filter: region === 'oman' ? 'brightness(1)' : 'brightness(0.58)',
+                  zIndex: region === 'oman' ? 20 : 10,
+                }}
+                whileHover={
+                  region === 'oman'
+                    ? undefined
+                    : { opacity: 0.92, filter: 'brightness(0.78)' }
+                }
+                transition={{ duration: 0.32, ease: [0.22, 1, 0.36, 1] }}
+                className="absolute left-0 top-0 w-8 h-8 rounded-full overflow-hidden cursor-pointer focus-visible:outline-2 focus-visible:outline-sky-400"
               >
                 <img
                   src="/assets/aistudio/oman_1_b6f21816.png"
@@ -152,36 +181,47 @@ export default function Navbar({ activeSection, onNavigate }: NavbarProps) {
                   referrerPolicy="no-referrer"
                   className="w-full h-full object-cover"
                 />
-              </button>
+              </motion.button>
             </div>
 
-            {/* Clean Stacked Let's Talk Text */}
+            {/* Clean Stacked Let's Talk Text (Fixed width + smooth vertical glide) */}
             <a
               href="#contact"
               onClick={(e) => {
                 e.preventDefault();
                 handleLinkClick('#contact');
               }}
-              className="flex flex-col text-left leading-tight whitespace-nowrap shrink-0 group focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-sky-400 rounded-sm"
+              className="relative w-[138px] h-[34px] overflow-hidden shrink-0 group focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-sky-400 rounded-sm"
             >
-              <span
-                className={`text-[11px] font-normal transition-colors ${
-                  pastHero
-                    ? 'text-slate-500 group-hover:text-[#008CE6]'
-                    : 'text-white/90 group-hover:text-sky-200'
-                }`}
-              >
-                {activeContact.label}
-              </span>
-              <span
-                className={`text-sm font-bold tabular-nums tracking-tight transition-colors ${
-                  pastHero
-                    ? 'text-slate-900 group-hover:text-[#008CE6]'
-                    : 'text-white group-hover:text-sky-300'
-                }`}
-              >
-                {activeContact.phone}
-              </span>
+              <AnimatePresence mode="wait" initial={false}>
+                <motion.span
+                  key={region}
+                  initial={{ opacity: 0, y: 7 }}
+                  animate={{ opacity: 1, y: 0 }}
+                  exit={{ opacity: 0, y: -7 }}
+                  transition={{ duration: 0.22, ease: [0.22, 1, 0.36, 1] }}
+                  className="absolute inset-0 flex flex-col justify-center text-left leading-tight whitespace-nowrap"
+                >
+                  <span
+                    className={`text-[11px] font-normal transition-colors ${
+                      pastHero
+                        ? 'text-slate-500 group-hover:text-[#008CE6]'
+                        : 'text-white/90 group-hover:text-sky-200'
+                    }`}
+                  >
+                    {activeContact.label}
+                  </span>
+                  <span
+                    className={`text-sm font-bold tabular-nums tracking-tight transition-colors ${
+                      pastHero
+                        ? 'text-slate-900 group-hover:text-[#008CE6]'
+                        : 'text-white group-hover:text-sky-300'
+                    }`}
+                  >
+                    {activeContact.phone}
+                  </span>
+                </motion.span>
+              </AnimatePresence>
             </a>
           </div>
 
@@ -241,42 +281,69 @@ export default function Navbar({ activeSection, onNavigate }: NavbarProps) {
                 pastHero ? 'border-sky-100' : 'border-white/10'
               }`}
             >
-              <div className="flex items-center gap-2">
-                <button
+              <div className="relative w-[48px] h-7 shrink-0">
+                <motion.button
                   type="button"
                   onClick={() => setRegion('india')}
                   aria-label="Select India phone number"
-                  className="rounded-full cursor-pointer"
+                  initial={false}
+                  animate={{
+                    x: region === 'india' ? 20 : 0,
+                    opacity: region === 'india' ? 1 : 0.72,
+                    filter: region === 'india' ? 'brightness(1)' : 'brightness(0.58)',
+                    zIndex: region === 'india' ? 20 : 10,
+                  }}
+                  transition={{ duration: 0.3, ease: [0.22, 1, 0.36, 1] }}
+                  className="absolute left-0 top-0 w-7 h-7 rounded-full overflow-hidden cursor-pointer"
                 >
                   <img
                     src="/assets/aistudio/flag_1_6ce00f70.png"
                     alt="India"
                     referrerPolicy="no-referrer"
-                    className={`w-6 h-6 rounded-full ${region === 'india' ? 'ring-2 ring-[#008CE6]' : ''}`}
+                    className="w-full h-full object-cover"
                   />
-                </button>
-                <button
+                </motion.button>
+                <motion.button
                   type="button"
                   onClick={() => setRegion('oman')}
                   aria-label="Select Oman phone number"
-                  className="rounded-full cursor-pointer"
+                  initial={false}
+                  animate={{
+                    x: region === 'oman' ? 20 : 0,
+                    opacity: region === 'oman' ? 1 : 0.72,
+                    filter: region === 'oman' ? 'brightness(1)' : 'brightness(0.58)',
+                    zIndex: region === 'oman' ? 20 : 10,
+                  }}
+                  transition={{ duration: 0.3, ease: [0.22, 1, 0.36, 1] }}
+                  className="absolute left-0 top-0 w-7 h-7 rounded-full overflow-hidden cursor-pointer"
                 >
                   <img
                     src="/assets/aistudio/oman_1_b6f21816.png"
                     alt="Oman"
                     referrerPolicy="no-referrer"
-                    className={`w-6 h-6 rounded-full ${region === 'oman' ? 'ring-2 ring-[#008CE6]' : ''}`}
+                    className="w-full h-full object-cover"
                   />
-                </button>
+                </motion.button>
               </div>
               <a
                 href={activeContact.href}
-                className={`text-right ${pastHero ? 'text-slate-900' : 'text-white'}`}
+                className={`relative w-[144px] h-[34px] overflow-hidden text-right ${pastHero ? 'text-slate-900' : 'text-white'}`}
               >
-                <span className={`block text-[11px] ${pastHero ? 'text-slate-500' : 'text-sky-200'}`}>
-                  {activeContact.label}
-                </span>
-                <span className="block text-sm font-bold tabular-nums">{activeContact.phone}</span>
+                <AnimatePresence mode="wait" initial={false}>
+                  <motion.span
+                    key={region}
+                    initial={{ opacity: 0, y: 6 }}
+                    animate={{ opacity: 1, y: 0 }}
+                    exit={{ opacity: 0, y: -6 }}
+                    transition={{ duration: 0.22, ease: [0.22, 1, 0.36, 1] }}
+                    className="absolute inset-0 flex flex-col justify-center text-right"
+                  >
+                    <span className={`block text-[11px] ${pastHero ? 'text-slate-500' : 'text-sky-200'}`}>
+                      {activeContact.label}
+                    </span>
+                    <span className="block text-sm font-bold tabular-nums">{activeContact.phone}</span>
+                  </motion.span>
+                </AnimatePresence>
               </a>
             </div>
           </div>

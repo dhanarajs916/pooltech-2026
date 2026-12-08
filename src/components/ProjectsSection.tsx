@@ -1,6 +1,7 @@
 import { useState, useEffect } from 'react';
 import { MapPin, X, ArrowRight, Droplets } from 'lucide-react';
 import { PROJECTS, type ProjectItem } from '../data/pooltechData';
+import Reveal from './Reveal';
 
 interface ProjectsSectionProps {
   onRequestSimilar: (projectName: string) => void;
@@ -26,76 +27,81 @@ export default function ProjectsSection({ onRequestSimilar }: ProjectsSectionPro
     <section id="gallery" className="bg-white pt-6 pb-6 sm:pt-10 sm:pb-8 px-4 sm:px-6 lg:px-8">
       <div className="max-w-6xl mx-auto">
         {/* Section Header */}
-        <div className="text-center max-w-2xl mx-auto">
+        <Reveal className="text-center max-w-2xl mx-auto">
           <h2 className="heading-who-we-are text-3xl sm:text-4xl tracking-tight text-balance inline-block">
             See The Amazing Work
           </h2>
           <p className="mt-2.5 text-sm sm:text-base text-slate-800">
             Real Projects That Reflect Our Expertise, Quality, And Commitment To Excellence.
           </p>
-        </div>
+        </Reveal>
 
         {/* Responsive 4-Column Capsule Showcase Grid */}
         <div className="mt-10 sm:mt-12 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-5 justify-items-center">
-          {PROJECTS.map((project) => (
-            <button
+          {PROJECTS.map((project, idx) => (
+            <Reveal
               key={project.id}
-              type="button"
-              onClick={() => setSelectedProject(project)}
-              style={{
-                background: 'linear-gradient(180deg, #C5E6FF 0%, #FFFFFF 70.29%)',
-                borderRadius: '250px',
-              }}
-              className="group relative overflow-hidden w-full max-w-[296px] h-[495px] text-center flex flex-col items-center justify-between transition-all duration-200 hover:-translate-y-1 hover:shadow-xl cursor-pointer focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#008CE6]"
+              delay={idx * 0.08}
+              className="w-full max-w-[296px]"
             >
-              {/* Official Subtle Diagonal Texture Overlay */}
-              <img
-                src="/assets/aistudio/amazing-work-cardbg_5e601ac7.png"
-                alt=""
-                aria-hidden="true"
-                referrerPolicy="no-referrer"
-                className="absolute inset-0 w-full h-full object-cover pointer-events-none select-none"
-              />
+              <button
+                type="button"
+                onClick={() => setSelectedProject(project)}
+                style={{
+                  background: 'linear-gradient(180deg, #C5E6FF 0%, #FFFFFF 70.29%)',
+                  borderRadius: '250px',
+                }}
+                className="group relative overflow-hidden w-full h-[495px] text-center flex flex-col items-center justify-between transition-all duration-200 hover:-translate-y-1 hover:shadow-xl cursor-pointer focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#008CE6]"
+              >
+                {/* Official Subtle Diagonal Texture Overlay */}
+                <img
+                  src="/assets/aistudio/amazing-work-cardbg_5e601ac7.png"
+                  alt=""
+                  aria-hidden="true"
+                  referrerPolicy="no-referrer"
+                  className="absolute inset-0 w-full h-full object-cover pointer-events-none select-none"
+                />
 
-              {/* Centered Title & Location with Even Padding */}
-              <div className="relative z-10 w-full pt-12 pb-4 px-6 flex flex-col items-center justify-center text-center shrink-0 min-h-[150px]">
-                <h3 className="font-sans text-sm sm:text-[15px] font-bold uppercase tracking-wide text-slate-900 leading-snug text-balance">
-                  {project.name}
-                </h3>
-                <p className="mt-1.5 text-sm font-normal text-slate-700">
-                  {project.location}
-                </p>
-              </div>
+                {/* Centered Title & Location with Even Padding */}
+                <div className="relative z-10 w-full pt-12 pb-4 px-6 flex flex-col items-center justify-center text-center shrink-0 min-h-[150px]">
+                  <h3 className="font-sans text-sm sm:text-[15px] font-bold uppercase tracking-wide text-slate-900 leading-snug text-balance">
+                    {project.name}
+                  </h3>
+                  <p className="mt-1.5 text-sm font-normal text-slate-700">
+                    {project.location}
+                  </p>
+                </div>
 
-              {/* Vertical Oval Pool Photo Filled Both Sides & Bottom */}
-              <div className="relative z-10 h-[345px] w-full rounded-t-[250px] overflow-hidden shrink-0">
-                {!imgErrors[project.id] ? (
-                  <img
-                    src={project.image}
-                    alt={project.imageAlt}
-                    referrerPolicy="no-referrer"
-                    onError={() =>
-                      setImgErrors((prev) => ({ ...prev, [project.id]: true }))
-                    }
-                    className={`w-full h-full object-cover object-center transition-transform duration-300 ${
-                      project.id === 'jabal-akhdar'
-                        ? 'scale-[1.06] group-hover:scale-110'
-                        : 'scale-[1.02] group-hover:scale-105'
-                    }`}
-                  />
-                ) : (
-                  <div className="w-full h-full flex flex-col items-center justify-center bg-gradient-to-br from-sky-500 to-sky-700 text-white p-6">
-                    <Droplets className="w-8 h-8 mb-2 text-sky-100" aria-hidden="true" />
-                    <span className="text-xs font-semibold">{project.name}</span>
-                  </div>
-                )}
-              </div>
-            </button>
+                {/* Vertical Oval Pool Photo Filled Both Sides & Bottom */}
+                <div className="relative z-10 h-[345px] w-full rounded-t-[250px] overflow-hidden shrink-0">
+                  {!imgErrors[project.id] ? (
+                    <img
+                      src={project.image}
+                      alt={project.imageAlt}
+                      referrerPolicy="no-referrer"
+                      onError={() =>
+                        setImgErrors((prev) => ({ ...prev, [project.id]: true }))
+                      }
+                      className={`w-full h-full object-cover object-center transition-transform duration-300 ${
+                        project.id === 'jabal-akhdar'
+                          ? 'scale-[1.06] group-hover:scale-110'
+                          : 'scale-[1.02] group-hover:scale-105'
+                      }`}
+                    />
+                  ) : (
+                    <div className="w-full h-full flex flex-col items-center justify-center bg-gradient-to-br from-sky-500 to-sky-700 text-white p-6">
+                      <Droplets className="w-8 h-8 mb-2 text-sky-100" aria-hidden="true" />
+                      <span className="text-xs font-semibold">{project.name}</span>
+                    </div>
+                  )}
+                </div>
+              </button>
+            </Reveal>
           ))}
         </div>
 
         {/* Subtitle & Explore More Button */}
-        <div className="mt-10 sm:mt-12 text-center">
+        <Reveal delay={0.12} className="mt-10 sm:mt-12 text-center">
           <p className="text-sm sm:text-base text-slate-800">
             Discover How Our Solutions Come Together Across Projects.
           </p>
@@ -107,7 +113,7 @@ export default function ProjectsSection({ onRequestSimilar }: ProjectsSectionPro
           >
             {showSpecs ? 'Hide Project Details' : 'Explore More'}
           </button>
-        </div>
+        </Reveal>
 
         {/* Expanded Engineering Specifications Table */}
         {showSpecs && (

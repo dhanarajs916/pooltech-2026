@@ -1,6 +1,8 @@
-import { useState } from 'react';
+import { useState, useRef } from 'react';
+import { motion } from 'motion/react';
 import { ChevronLeft, ChevronRight, Droplets } from 'lucide-react';
 import { HERO_SLIDES } from '../data/pooltechData';
+import WaterSplashCanvas from './WaterSplashCanvas';
 
 interface HeroSectionProps {
   onExploreClick: () => void;
@@ -8,6 +10,7 @@ interface HeroSectionProps {
 }
 
 export default function HeroSection({ onConsultClick }: HeroSectionProps) {
+  const heroRef = useRef<HTMLElement | null>(null);
   const [activeSlide, setActiveSlide] = useState(0);
   const [imgError, setImgError] = useState<Record<string, boolean>>({});
   const slide = HERO_SLIDES[activeSlide];
@@ -20,43 +23,64 @@ export default function HeroSection({ onConsultClick }: HeroSectionProps) {
     setActiveSlide((prev) => (prev + 1) % HERO_SLIDES.length);
   };
 
+  const handleScrollDown = () => {
+    const aboutEl = document.getElementById('about');
+    if (aboutEl) {
+      aboutEl.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    }
+  };
+
   return (
     <section
+      ref={heroRef}
       id="home"
-      className="relative min-h-[680px] sm:min-h-[760px] lg:min-h-[850px] flex flex-col justify-between pt-24 pb-8 sm:pb-10 overflow-hidden bg-sky-950"
+      className="relative min-h-[100svh] sm:min-h-screen flex flex-col justify-between pt-20 sm:pt-24 pb-5 sm:pb-6 overflow-hidden bg-sky-950"
     >
-      {/* Official Hero Pool Swimmer Background */}
+      {/* Hero Pool Swimmer Background (flipped right, watermark removed) */}
       <img
-        src="/assets/aistudio/Gemini_Generated_Image_njqgyznjqgyznjqg_9ee35ea1.png"
+        src="/assets/pooltech/hero_swimmer.jpg"
         alt="Swimmer gliding across crystal clear blue swimming pool"
         referrerPolicy="no-referrer"
-        className="absolute inset-0 w-full h-full object-cover object-center select-none"
+        className="absolute inset-0 w-full h-full object-cover object-[58%_50%] md:object-center select-none pointer-events-none"
       />
-      {/* Top gradient scrim for crisp navbar legibility */}
+      {/* Top gradient scrim extending downward for crisp logo & navbar legibility */}
       <div
         aria-hidden="true"
-        className="absolute inset-x-0 top-0 h-36 bg-gradient-to-b from-black/85 via-black/40 to-transparent pointer-events-none"
+        className="absolute inset-x-0 top-0 h-56 sm:h-64 bg-gradient-to-b from-black/90 via-black/55 to-transparent pointer-events-none"
       />
       <div
         aria-hidden="true"
-        className="absolute inset-x-0 bottom-0 h-44 bg-gradient-to-t from-sky-950/50 to-transparent pointer-events-none"
+        className="absolute inset-x-0 bottom-0 h-44 bg-gradient-to-t from-sky-950/55 to-transparent pointer-events-none"
       />
 
+      {/* Interactive Cursor Water Ripple & Light Splash Droplet Canvas */}
+      <WaterSplashCanvas containerRef={heroRef} />
+
       {/* Center Display Wordmark Matching Official Hero Composition */}
-      <div className="relative z-10 max-w-6xl mx-auto w-full px-4 sm:px-6 lg:px-8 flex-1 flex flex-col items-center justify-center py-12 sm:py-16">
+      <motion.div
+        initial={{ opacity: 0, y: 14 }}
+        animate={{ opacity: 1, y: 0 }}
+        transition={{ duration: 0.55, ease: [0.16, 1, 0.3, 1] }}
+        className="relative z-10 max-w-6xl mx-auto w-full px-4 sm:px-6 lg:px-8 flex-1 flex flex-col items-center justify-center py-6 sm:py-10 mt-2 sm:mt-4"
+      >
         <h1 className="sr-only">POOLTECH International</h1>
         <div className="w-full max-w-3xl mx-auto flex justify-center">
           <img
-            src="/assets/aistudio/hero_text_494343dc.png"
+            src="/assets/aistudio/herotext-new_74174a3a.png"
             alt="POOLTECH International"
             referrerPolicy="no-referrer"
             className="w-[92%] sm:w-[82%] max-w-[740px] h-auto object-contain select-none drop-shadow-[0_6px_24px_rgba(0,40,90,0.25)]"
           />
         </div>
-      </div>
+      </motion.div>
 
-      {/* Bottom Translucent Glass Showcase Bar + Carousel Dots */}
-      <div className="relative z-10 max-w-[740px] mx-auto w-full px-4 sm:px-6">
+      {/* Bottom Translucent Glass Showcase Bar + Carousel Dots + Scroll Mouse */}
+      <motion.div
+        initial={{ opacity: 0, y: 16 }}
+        animate={{ opacity: 1, y: 0 }}
+        transition={{ duration: 0.55, delay: 0.12, ease: [0.16, 1, 0.3, 1] }}
+        className="relative z-10 max-w-[740px] mx-auto w-full px-4 sm:px-6"
+      >
         <div className="rounded-xl bg-sky-500/30 backdrop-blur-md border border-white/30 p-2 sm:p-2.5 shadow-xl">
           <div className="flex flex-col sm:flex-row items-stretch sm:items-center gap-3 sm:gap-4">
             {/* Compact Thumbnail Image */}
@@ -122,7 +146,7 @@ export default function HeroSection({ onConsultClick }: HeroSectionProps) {
         </div>
 
         {/* Carousel Dot Indicators */}
-        <div className="mt-3.5 flex items-center justify-center gap-2" role="tablist" aria-label="Hero highlights">
+        <div className="mt-3 flex items-center justify-center gap-2" role="tablist" aria-label="Hero highlights">
           {HERO_SLIDES.map((item, idx) => {
             const active = idx === activeSlide;
             return (
@@ -140,7 +164,44 @@ export default function HeroSection({ onConsultClick }: HeroSectionProps) {
             );
           })}
         </div>
-      </div>
+
+        {/* Center Bottom Animated Scroll-Down Mouse Indicator */}
+        <div className="mt-4 sm:mt-5 flex justify-center">
+          <button
+            type="button"
+            onClick={handleScrollDown}
+            aria-label="Scroll down to explore PoolTech"
+            className="group flex flex-col items-center gap-1 cursor-pointer focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-white rounded-full p-1"
+          >
+            <span className="w-[24px] h-[38px] rounded-full border-2 border-white/85 group-hover:border-white bg-black/10 group-hover:bg-white/10 transition-colors flex justify-center pt-[7px] shadow-[0_2px_10px_rgba(0,0,0,0.2)]">
+              <motion.span
+                aria-hidden="true"
+                animate={{ y: [0, 10, 0], opacity: [1, 0.25, 1] }}
+                transition={{ duration: 1.6, repeat: Infinity, ease: 'easeInOut' }}
+                className="w-[3px] h-[7px] rounded-full bg-white"
+              />
+            </span>
+            <motion.svg
+              aria-hidden="true"
+              width="12"
+              height="7"
+              viewBox="0 0 12 7"
+              fill="none"
+              animate={{ y: [0, 3, 0], opacity: [0.65, 1, 0.65] }}
+              transition={{ duration: 1.6, repeat: Infinity, ease: 'easeInOut' }}
+              className="text-white/85 group-hover:text-white"
+            >
+              <path
+                d="M1 1L6 6L11 1"
+                stroke="currentColor"
+                strokeWidth="1.6"
+                strokeLinecap="round"
+                strokeLinejoin="round"
+              />
+            </motion.svg>
+          </button>
+        </div>
+      </motion.div>
     </section>
   );
 }

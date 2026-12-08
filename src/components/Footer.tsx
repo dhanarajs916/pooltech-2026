@@ -1,6 +1,7 @@
 import { Facebook, Instagram, Linkedin, Twitter } from 'lucide-react';
 import { NAV_LINKS, FOOTER_SERVICES } from '../data/pooltechData';
 import { BrandLogo } from './Navbar';
+import Reveal from './Reveal';
 
 interface FooterProps {
   onNavigate: (href: string) => void;
@@ -17,7 +18,7 @@ export default function Footer({ onNavigate }: FooterProps) {
         className="absolute inset-0 w-full h-full object-cover object-top pointer-events-none select-none"
       />
 
-      <div className="relative z-10 max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 pt-4">
+      <Reveal className="relative z-10 max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 pt-4">
         <div className="grid grid-cols-1 md:grid-cols-12 gap-10 items-start">
           {/* Left 6 Columns: Brand Summary */}
           <div className="md:col-span-6 space-y-4">
@@ -107,7 +108,7 @@ export default function Footer({ onNavigate }: FooterProps) {
             </div>
           </div>
         </div>
-      </div>
+      </Reveal>
     </footer>
   );
 }

@@ -48,8 +48,57 @@
   color: transparent;
 }
 
+@keyframes waveFlow {
+  0% {
+    transform: translate3d(0, 0, 0);
+  }
+  100% {
+    transform: translate3d(-50%, 0, 0);
+  }
+}
+
+@keyframes waveFlowReverse {
+  0% {
+    transform: translate3d(-50%, 0, 0);
+  }
+  100% {
+    transform: translate3d(0, 0, 0);
+  }
+}
+
+@keyframes waveSwell {
+  0%,
+  100% {
+    transform: translate3d(0, 0, 0) scale(1.02, 1.01);
+  }
+  50% {
+    transform: translate3d(0, -10px, 0) scale(1.03, 1.035);
+  }
+}
+
+.animate-wave-slow {
+  animation: waveFlow 18s linear infinite;
+  will-change: transform;
+}
+
+.animate-wave-reverse {
+  animation: waveFlowReverse 24s linear infinite;
+  will-change: transform;
+}
+
+.animate-wave-swell {
+  animation: waveSwell 9s ease-in-out infinite;
+  will-change: transform;
+}
+
 @media (prefers-reduced-motion: reduce) {
   html {
     scroll-behavior: auto;
+  }
+
+  .animate-wave-slow,
+  .animate-wave-reverse,
+  .animate-wave-swell {
+    animation: none;
   }
 }

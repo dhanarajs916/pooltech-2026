@@ -152,6 +152,44 @@ export const PROJECTS: ProjectItem[] = [
   },
 ];
 
+export interface TestimonialItem {
+  id: string;
+  name: string;
+  location: string;
+  quote: string;
+}
+
+export const TESTIMONIALS: TestimonialItem[] = [
+  {
+    id: 'tariq-al-harthy',
+    name: 'Tariq Al Harthy',
+    location: 'Al Mouj, Muscat — Oman',
+    quote:
+      'PoolTech International transformed our villa courtyard with an infinity-edge pool that feels effortless year-round. Their engineering team handled every hydraulic and waterproofing detail on schedule.',
+  },
+  {
+    id: 'arjun-menon',
+    name: 'Arjun Menon',
+    location: 'Kadavanthra, Kochi — India',
+    quote:
+      'From 3D design approval to final commissioning, the build quality and crystal-clear filtration exceeded our expectations. Their scheduled maintenance visits keep our water spotless every week.',
+  },
+  {
+    id: 'salim-al-balushi',
+    name: 'Salim Al Balushi',
+    location: 'Al Jabal Al Akhdar — Oman',
+    quote:
+      'Delivering a heated resort pool at high altitude requires serious technical experience. PoolTech completed the entire installation seamlessly, and our guests notice the difference immediately.',
+  },
+  {
+    id: 'kavita-sharma',
+    name: 'Kavita Sharma',
+    location: 'New Delhi — India',
+    quote:
+      'We partnered with PoolTech for our commercial overflow pool and custom steam suite. Top-grade stainless fittings, quiet plant-room equipment, and responsive after-sales support throughout.',
+  },
+];
+
 export const FOOTER_SERVICES = [
   'Service & Maintenance',
   'Weekly, Fortnightly, Monthly or Holiday Maintenance Visits',
