@@ -38,7 +38,7 @@ export default function HeroSection({ onConsultClick }: HeroSectionProps) {
     >
       {/* Hero Pool Swimmer Background (flipped right, watermark removed) */}
       <img
-        src="/assets/pooltech/hero_swimmer.jpg"
+        src="/assets/pooltech/hero_swimmer.webp"
         alt="Swimmer gliding across crystal clear blue swimming pool"
         referrerPolicy="no-referrer"
         className="absolute inset-0 w-full h-full object-cover object-[58%_50%] md:object-center select-none pointer-events-none"
@@ -66,7 +66,7 @@ export default function HeroSection({ onConsultClick }: HeroSectionProps) {
         <h1 className="sr-only">POOLTECH International</h1>
         <div className="w-full max-w-3xl mx-auto flex justify-center">
           <img
-            src="/assets/aistudio/herotext-new_74174a3a.png"
+            src="/assets/aistudio/herotext-new_74174a3a.webp"
             alt="POOLTECH International"
             referrerPolicy="no-referrer"
             className="w-[92%] sm:w-[82%] max-w-[740px] h-auto object-contain select-none drop-shadow-[0_6px_24px_rgba(0,40,90,0.25)]"

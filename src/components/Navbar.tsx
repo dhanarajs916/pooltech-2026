@@ -8,11 +8,21 @@ interface NavbarProps {
   onNavigate: (href: string) => void;
 }
 
-export function BrandLogo({ className = 'h-9 sm:h-10 w-auto' }: { className?: string }) {
+export function BrandLogo({
+  className = 'h-10 sm:h-11 w-auto',
+  variant = 'light',
+}: {
+  className?: string;
+  variant?: 'light' | 'dark';
+}) {
   return (
     <img
-      src="/assets/aistudio/logo_7178b708.png"
-      alt="PoolTech International"
+      src={
+        variant === 'dark'
+          ? '/assets/pooltech/logo_horizontal_dark.webp'
+          : '/assets/pooltech/logo_horizontal.webp'
+      }
+      alt="Swimsolve PoolTech International LLP"
       referrerPolicy="no-referrer"
       className={`${className} object-contain shrink-0`}
     />
@@ -36,14 +46,34 @@ export default function Navbar({ activeSection, onNavigate }: NavbarProps) {
   const [pastHero, setPastHero] = useState(false);
   const [mobileOpen, setMobileOpen] = useState(false);
   const [region, setRegion] = useState<'oman' | 'india'>('oman');
+  const [pauseRegionCycle, setPauseRegionCycle] = useState(false);
+
+  useEffect(() => {
+    if (pauseRegionCycle) return;
+    if (
+      typeof window !== 'undefined' &&
+      window.matchMedia('(prefers-reduced-motion: reduce)').matches
+    ) {
+      return;
+    }
+    const timer = window.setInterval(() => {
+      setRegion((prev) => (prev === 'oman' ? 'india' : 'oman'));
+    }, 4000);
+    return () => window.clearInterval(timer);
+  }, [pauseRegionCycle, region]);
 
   useEffect(() => {
     const updateHeaderTone = () => {
-      const heroEl = document.getElementById('home');
+      const heroEl =
+        document.getElementById('home') ??
+        document.getElementById('about-hero') ??
+        document.getElementById('gallery-hero') ??
+        document.getElementById('services-hero') ??
+        document.getElementById('contact-hero');
       if (heroEl) {
         setPastHero(heroEl.getBoundingClientRect().bottom <= 84);
       } else {
-        setPastHero(window.scrollY > 520);
+        setPastHero(window.scrollY > 420);
       }
     };
     updateHeaderTone();
@@ -53,7 +83,7 @@ export default function Navbar({ activeSection, onNavigate }: NavbarProps) {
       window.removeEventListener('scroll', updateHeaderTone);
       window.removeEventListener('resize', updateHeaderTone);
     };
-  }, []);
+  }, [activeSection]);
 
   const handleLinkClick = (href: string) => {
     setMobileOpen(false);
@@ -81,7 +111,10 @@ export default function Navbar({ activeSection, onNavigate }: NavbarProps) {
           className="focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-sky-400 rounded-md shrink-0"
           aria-label="PoolTech International Home"
         >
-          <BrandLogo className="h-9 sm:h-10 w-auto" />
+          <BrandLogo
+            className="h-10 sm:h-11 w-auto"
+            variant={pastHero ? 'light' : 'dark'}
+          />
         </a>
 
         {/* Zone 2: Center Pill Navigation Bar */}
@@ -119,7 +152,13 @@ export default function Navbar({ activeSection, onNavigate }: NavbarProps) {
 
         {/* Zone 3: Flags + Let's Talk Section & Mobile Toggle */}
         <div className="flex items-center gap-3 shrink-0">
-          <div className="hidden sm:flex items-center gap-2.5">
+          <div
+            className="hidden sm:flex items-center gap-2.5"
+            onMouseEnter={() => setPauseRegionCycle(true)}
+            onMouseLeave={() => setPauseRegionCycle(false)}
+            onFocus={() => setPauseRegionCycle(true)}
+            onBlur={() => setPauseRegionCycle(false)}
+          >
             {/* Overlapping Country Switch Flags (Smooth orbital glide: active front-right at 100%, inactive behind-left dimmed) */}
             <div
               className="relative w-[54px] h-8 shrink-0"
@@ -148,7 +187,7 @@ export default function Navbar({ activeSection, onNavigate }: NavbarProps) {
                 className="absolute left-0 top-0 w-8 h-8 rounded-full overflow-hidden cursor-pointer focus-visible:outline-2 focus-visible:outline-sky-400"
               >
                 <img
-                  src="/assets/aistudio/flag_1_6ce00f70.png"
+                  src="/assets/aistudio/flag_1_6ce00f70.webp"
                   alt="India"
                   referrerPolicy="no-referrer"
                   className="w-full h-full object-cover"
@@ -176,7 +215,7 @@ export default function Navbar({ activeSection, onNavigate }: NavbarProps) {
                 className="absolute left-0 top-0 w-8 h-8 rounded-full overflow-hidden cursor-pointer focus-visible:outline-2 focus-visible:outline-sky-400"
               >
                 <img
-                  src="/assets/aistudio/oman_1_b6f21816.png"
+                  src="/assets/aistudio/oman_1_b6f21816.webp"
                   alt="Oman"
                   referrerPolicy="no-referrer"
                   className="w-full h-full object-cover"
@@ -297,7 +336,7 @@ export default function Navbar({ activeSection, onNavigate }: NavbarProps) {
                   className="absolute left-0 top-0 w-7 h-7 rounded-full overflow-hidden cursor-pointer"
                 >
                   <img
-                    src="/assets/aistudio/flag_1_6ce00f70.png"
+                    src="/assets/aistudio/flag_1_6ce00f70.webp"
                     alt="India"
                     referrerPolicy="no-referrer"
                     className="w-full h-full object-cover"
@@ -318,7 +357,7 @@ export default function Navbar({ activeSection, onNavigate }: NavbarProps) {
                   className="absolute left-0 top-0 w-7 h-7 rounded-full overflow-hidden cursor-pointer"
                 >
                   <img
-                    src="/assets/aistudio/oman_1_b6f21816.png"
+                    src="/assets/aistudio/oman_1_b6f21816.webp"
                     alt="Oman"
                     referrerPolicy="no-referrer"
                     className="w-full h-full object-cover"

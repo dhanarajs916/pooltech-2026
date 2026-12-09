@@ -5,11 +5,14 @@ import Reveal from './Reveal';
 
 interface ProjectsSectionProps {
   onRequestSimilar: (projectName: string) => void;
+  onExploreMore: () => void;
 }
 
-export default function ProjectsSection({ onRequestSimilar }: ProjectsSectionProps) {
+export default function ProjectsSection({
+  onRequestSimilar,
+  onExploreMore,
+}: ProjectsSectionProps) {
   const [selectedProject, setSelectedProject] = useState<ProjectItem | null>(null);
-  const [showSpecs, setShowSpecs] = useState(false);
   const [imgErrors, setImgErrors] = useState<Record<string, boolean>>({});
 
   useEffect(() => {
@@ -55,7 +58,7 @@ export default function ProjectsSection({ onRequestSimilar }: ProjectsSectionPro
               >
                 {/* Official Subtle Diagonal Texture Overlay */}
                 <img
-                  src="/assets/aistudio/amazing-work-cardbg_5e601ac7.png"
+                  src="/assets/aistudio/amazing-work-cardbg_5e601ac7.webp"
                   alt=""
                   aria-hidden="true"
                   referrerPolicy="no-referrer"
@@ -82,11 +85,7 @@ export default function ProjectsSection({ onRequestSimilar }: ProjectsSectionPro
                       onError={() =>
                         setImgErrors((prev) => ({ ...prev, [project.id]: true }))
                       }
-                      className={`w-full h-full object-cover object-center transition-transform duration-300 ${
-                        project.id === 'jabal-akhdar'
-                          ? 'scale-[1.06] group-hover:scale-110'
-                          : 'scale-[1.02] group-hover:scale-105'
-                      }`}
+                      className="w-full h-full object-cover object-center transition-transform duration-300 group-hover:scale-105"
                     />
                   ) : (
                     <div className="w-full h-full flex flex-col items-center justify-center bg-gradient-to-br from-sky-500 to-sky-700 text-white p-6">
@@ -107,45 +106,12 @@ export default function ProjectsSection({ onRequestSimilar }: ProjectsSectionPro
           </p>
           <button
             type="button"
-            onClick={() => setShowSpecs((prev) => !prev)}
-            aria-expanded={showSpecs}
+            onClick={onExploreMore}
             className="mt-4 inline-flex items-center justify-center px-7 py-2.5 rounded-lg border border-[#38A9F0] bg-white hover:bg-sky-50 text-[#008CE6] text-sm font-medium transition-colors duration-150 whitespace-nowrap cursor-pointer focus-visible:outline-2 focus-visible:outline-[#008CE6]"
           >
-            {showSpecs ? 'Hide Project Details' : 'Explore More'}
+            Explore More
           </button>
         </Reveal>
-
-        {/* Expanded Engineering Specifications Table */}
-        {showSpecs && (
-          <div className="mt-8 rounded-2xl border border-sky-100 bg-slate-50/70 overflow-x-auto">
-            <table className="w-full text-left border-collapse text-sm">
-              <thead>
-                <tr className="border-b border-sky-100 bg-sky-50/80 text-slate-700 font-semibold">
-                  <th className="py-3.5 px-5">Project</th>
-                  <th className="py-3.5 px-5">Location</th>
-                  <th className="py-3.5 px-5">System Type</th>
-                  <th className="py-3.5 px-5">Filtration &amp; Hydraulics</th>
-                  <th className="py-3.5 px-5 text-right">Year</th>
-                </tr>
-              </thead>
-              <tbody className="divide-y divide-sky-100/80 text-slate-700">
-                {PROJECTS.map((project) => (
-                  <tr key={project.id} className="hover:bg-white transition-colors">
-                    <td className="py-3.5 px-5 font-semibold text-slate-900">
-                      {project.name}
-                    </td>
-                    <td className="py-3.5 px-5">{project.location}</td>
-                    <td className="py-3.5 px-5">{project.category}</td>
-                    <td className="py-3.5 px-5">{project.filtration}</td>
-                    <td className="py-3.5 px-5 text-right tabular-nums font-medium">
-                      {project.year}
-                    </td>
-                  </tr>
-                ))}
-              </tbody>
-            </table>
-          </div>
-        )}
       </div>
 
       {/* Project Detail Modal */}

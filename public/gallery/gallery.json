@@ -1,0 +1,144 @@
+{
+  "_howToAdd": "Drop new pool photos into public/gallery/ (or public/assets/) and append an object to 'items' below with id, title, category, image, and alt. No React rebuild required.",
+  "categories": [
+    "Infinity & View",
+    "Villa & Courtyard",
+    "Indoor & Waterfall",
+    "Heritage & Resort"
+  ],
+  "items": [
+    {
+      "id": "mountain-edge-infinity",
+      "title": "Mountain-Edge Infinity Pool",
+      "category": "Infinity & View",
+      "image": "/assets/aistudio/IMG-20261208-WA0538_a16cb7ce.webp",
+      "alt": "Panoramic hilltop infinity swimming pool overlooking green mountain ridges with timber sun deck"
+    },
+    {
+      "id": "sunset-ridge-infinity",
+      "title": "Sunset Ridge Infinity Pool",
+      "category": "Infinity & View",
+      "image": "/assets/aistudio/IMG-20261208-WA0539_214b3c77.webp",
+      "alt": "Hilltop infinity pool at sunset with warm perimeter LED strip lighting and stone terrace"
+    },
+    {
+      "id": "indoor-marble-waterfall",
+      "title": "Indoor Marble Waterfall Lap Pool",
+      "category": "Indoor & Waterfall",
+      "image": "/assets/aistudio/IMG-20261208-WA0542_cbb768a4.webp",
+      "alt": "Luxury indoor marble-clad swimming pool with twin recessed waterfall blades and ambient lighting"
+    },
+    {
+      "id": "beachfront-horizon-pool",
+      "title": "Beachfront Horizon Pool",
+      "category": "Infinity & View",
+      "image": "/assets/aistudio/IMG-20261209-WA0235_90d6eb55.webp",
+      "alt": "Oceanfront resort swimming pool at sunset with dark stone coping and coastal views"
+    },
+    {
+      "id": "palm-courtyard-villa",
+      "title": "Palm Courtyard Luxury Villa Pool",
+      "category": "Villa & Courtyard",
+      "image": "/assets/aistudio/IMG-20261208-WA0543_842e6375.webp",
+      "alt": "White architectural villa swimming pool with turquoise mosaic steps, timber deck, and date palms"
+    },
+    {
+      "id": "illuminated-waterfall-wall",
+      "title": "Illuminated Feature-Wall Waterfall Pool",
+      "category": "Indoor & Waterfall",
+      "image": "/assets/aistudio/IMG-20261208-WA0547_e168654d.webp",
+      "alt": "Private courtyard pool with recessed waterfall cascade, warm LED perimeter wall glow, and tropical plants"
+    },
+    {
+      "id": "freeform-palm-pergola",
+      "title": "Freeform Palm Pergola Pool",
+      "category": "Villa & Courtyard",
+      "image": "/assets/aistudio/IMG-20261208-WA0544_e8ae0038.webp",
+      "alt": "Curved blue mosaic swimming pool wrapping around palm trees beneath a modern louvered pergola"
+    },
+    {
+      "id": "sunrise-hillside-resort",
+      "title": "Sunrise Hillside Resort Pool",
+      "category": "Heritage & Resort",
+      "image": "/assets/aistudio/IMG-20261208-WA0536_818cc97f.webp",
+      "alt": "Misty mountain hillside resort swimming pool at sunrise with stainless waterfall spout and LED perimeter strip"
+    },
+    {
+      "id": "heritage-courtyard-dusk",
+      "title": "Heritage Courtyard Pool at Dusk",
+      "category": "Heritage & Resort",
+      "image": "/assets/aistudio/IMG-20261208-WA0545_1f8e9a50.webp",
+      "alt": "Traditional terracotta-roofed residence swimming pool illuminated at sunset with laterite wall accents"
+    },
+    {
+      "id": "rainforest-lily-infinity",
+      "title": "Rainforest Infinity & Water-Lily Pool",
+      "category": "Infinity & View",
+      "image": "/assets/aistudio/IMG-20261208-WA0535_831c7ce7.webp",
+      "alt": "Misty forest-edge infinity pool accented with built-in water-lily planters and stone terrace"
+    },
+    {
+      "id": "villa-waterfall-blade",
+      "title": "Contemporary Villa Waterfall Pool",
+      "category": "Indoor & Waterfall",
+      "image": "/assets/aistudio/IMG-20261208-WA0537_6a4f6347.webp",
+      "alt": "Modern living-room access swimming pool with curved stainless waterfall blade and dark stone coping"
+    },
+    {
+      "id": "elevated-led-step-pool",
+      "title": "Elevated LED-Step Garden Pool",
+      "category": "Villa & Courtyard",
+      "image": "/assets/aistudio/IMG-20261208-WA0541_5b306952.webp",
+      "alt": "Raised grey stone-clad courtyard swimming pool with warm illuminated entry steps and lawn"
+    },
+    {
+      "id": "backwater-view-deck",
+      "title": "Backwater View Deck Pool",
+      "category": "Infinity & View",
+      "image": "/assets/aistudio/IMG-20261208-WA0546_d5f184da.webp",
+      "alt": "Private waterfront deck swimming pool overlooking lush backwaters with warm recessed step lighting"
+    },
+    {
+      "id": "covered-veranda-courtyard",
+      "title": "Covered Veranda Courtyard Pool",
+      "category": "Heritage & Resort",
+      "image": "/assets/aistudio/IMG-20261208-WA0540_de154eb5.webp",
+      "alt": "Courtyard swimming pool integrated beside traditional timber veranda columns and landscaped planters"
+    },
+    {
+      "id": "tropical-garden-lap",
+      "title": "Tropical Garden Lap Pool",
+      "category": "Villa & Courtyard",
+      "image": "/assets/aistudio/IMG-20261209-WA0237_2d8ccb4f.webp",
+      "alt": "Narrow residential garden lap pool framed by dark granite coping, stainless ladder, and palms"
+    },
+    {
+      "id": "waterfall-feature-front",
+      "title": "Emerald Mosaic Waterfall Courtyard",
+      "category": "Indoor & Waterfall",
+      "image": "/assets/aistudio/IMG-20261208-WA0548_f4f94fb3.webp",
+      "alt": "Front elevation of green-mosaic private swimming pool with illuminated sheer-descent waterfall feature wall"
+    },
+    {
+      "id": "riverfront-terrace-pool",
+      "title": "Riverfront Glass-View Terrace Pool",
+      "category": "Villa & Courtyard",
+      "image": "/assets/aistudio/IMG-20261209-WA0012_d31ecda5.webp",
+      "alt": "Mosaic-tiled terrace swimming pool framed by panoramic glass panels overlooking a misty river"
+    },
+    {
+      "id": "traditional-pavilion-pool",
+      "title": "Traditional Pavilion Pool & Deck",
+      "category": "Heritage & Resort",
+      "image": "/assets/aistudio/IMG-20261208-WA0549_5cd79e7e.webp",
+      "alt": "Split-zone family swimming pool framed by traditional red-tiled roofs and paved courtyard deck"
+    },
+    {
+      "id": "backyard-family-leisure",
+      "title": "Backyard Family Leisure Pool",
+      "category": "Villa & Courtyard",
+      "image": "/assets/aistudio/IMG-20261209-WA0236_7ecd6556.webp",
+      "alt": "Sunlit blue mosaic residential pool with stainless ladder, wide tiled deck, and garden swing"
+    }
+  ]
+}
