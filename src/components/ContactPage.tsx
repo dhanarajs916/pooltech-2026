@@ -5,10 +5,12 @@ import {
   PhoneCall,
   MapPin,
   Clock,
-  CheckCircle2,
   AlertCircle,
+  Loader2,
 } from 'lucide-react';
 import { SERVICE_PILLARS } from '../data/pooltechData';
+import { submitPoolInquiry } from '../services/contactSubmit';
+import FormSuccessModal, { type SuccessModalInfo } from './FormSuccessModal';
 import Reveal from './Reveal';
 
 interface ContactPageProps {
@@ -27,6 +29,7 @@ interface FormState {
   region: 'Oman' | 'India';
   service: string;
   message: string;
+  website: string;
 }
 
 interface FormErrors {
@@ -44,6 +47,7 @@ const INITIAL_FORM: FormState = {
   region: 'Oman',
   service: '',
   message: '',
+  website: '',
 };
 
 const VALID_SERVICE_VALUES = new Set<string>([
@@ -80,7 +84,9 @@ export default function ContactPage({
       : '',
   }));
   const [errors, setErrors] = useState<FormErrors>({});
-  const [submitted, setSubmitted] = useState(false);
+  const [submitting, setSubmitting] = useState(false);
+  const [submitError, setSubmitError] = useState<string | null>(null);
+  const [successInfo, setSuccessInfo] = useState<SuccessModalInfo | null>(null);
 
   useEffect(() => {
     const resolvedService = resolveServiceOption(prefilledService ?? prefilledSubject);
@@ -92,7 +98,8 @@ export default function ContactPage({
           ? `Inquiry regarding: ${prefilledSubject}. Please contact me with consultation availability.`
           : prev.message,
       }));
-      setSubmitted(false);
+      setSuccessInfo(null);
+      setSubmitError(null);
     }
 
     if (scrollToForm) {
@@ -127,21 +134,55 @@ export default function ContactPage({
     return nextErrors;
   };
 
-  const handleSubmit = (e: FormEvent) => {
+  const handleSubmit = async (e: FormEvent) => {
     e.preventDefault();
+    if (submitting) return;
     const validation = validate();
     if (Object.keys(validation).length > 0) {
       setErrors(validation);
       return;
     }
+
     setErrors({});
-    setSubmitted(true);
+    setSubmitError(null);
+    setSubmitting(true);
+
+    const result = await submitPoolInquiry({
+      formType: 'Contact Page Inquiry',
+      name: form.name,
+      phone: form.phone,
+      email: form.email,
+      company: form.company,
+      region: form.region,
+      service: form.service || 'General Consultation',
+      message: form.message,
+      website: form.website,
+    });
+
+    setSubmitting(false);
+
+    if (!result.ok) {
+      setSubmitError(
+        result.error || 'Could not send your inquiry. Please try again or call us.'
+      );
+      return;
+    }
+
+    const submittedName = form.name.trim();
+    const submittedRegion = form.region;
+    const submittedEmail = form.email.trim();
+    setForm(INITIAL_FORM);
+    setSuccessInfo({
+      title: 'Inquiry Sent Successfully!',
+      message: `Thank you, ${submittedName}. Our ${submittedRegion} engineering team has received your inquiry and will reply to ${submittedEmail} shortly.`,
+      refId: result.refId,
+    });
   };
 
   const handleReset = () => {
     setForm(INITIAL_FORM);
     setErrors({});
-    setSubmitted(false);
+    setSubmitError(null);
   };
 
   return (
@@ -320,32 +361,17 @@ export default function ContactPage({
 
           {/* Right 7 Columns: Validated Inquiry Form */}
           <div className="lg:col-span-7 p-7 sm:p-10 flex flex-col justify-center">
-            {submitted ? (
-              <div
-                role="status"
-                className="rounded-2xl bg-sky-50 border border-sky-200 p-7 text-center space-y-3"
-              >
-                <CheckCircle2 className="w-10 h-10 text-[#008CE6] mx-auto" aria-hidden="true" />
-                <h3 className="font-display text-xl font-bold text-slate-900">
-                  Inquiry Received
-                </h3>
-                <p className="text-sm text-slate-600 max-w-md mx-auto leading-relaxed">
-                  Thank you, <span className="font-semibold text-slate-900">{form.name}</span>. Our{' '}
-                  <span className="font-semibold text-slate-900">{form.region}</span> engineering team will review your inquiry and reply to{' '}
-                  <span className="font-semibold text-slate-900">{form.email}</span> shortly.
-                </p>
-                <div className="pt-2">
-                  <button
-                    type="button"
-                    onClick={handleReset}
-                    className="px-5 py-2.5 rounded-lg bg-[#008CE6] hover:bg-[#0076C4] text-white text-sm font-semibold transition-colors cursor-pointer"
-                  >
-                    Send Another Inquiry
-                  </button>
-                </div>
-              </div>
-            ) : (
-              <form onSubmit={handleSubmit} noValidate className="grid grid-cols-1 sm:grid-cols-2 gap-5">
+            <form onSubmit={handleSubmit} noValidate className="grid grid-cols-1 sm:grid-cols-2 gap-5">
+                <input
+                  type="text"
+                  name="website"
+                  value={form.website}
+                  onChange={(e) => setForm((prev) => ({ ...prev, website: e.target.value }))}
+                  tabIndex={-1}
+                  autoComplete="off"
+                  aria-hidden="true"
+                  className="hidden"
+                />
                 {/* Name */}
                 <div>
                   <label htmlFor="cp-name" className="block text-sm font-semibold text-slate-900 mb-1.5">
@@ -501,24 +527,36 @@ export default function ContactPage({
                   )}
                 </div>
 
+                {submitError && (
+                  <div
+                    role="alert"
+                    className="sm:col-span-2 rounded-xl border border-red-200 bg-red-50 px-4 py-3 text-xs sm:text-sm text-red-700 flex items-start gap-2.5"
+                  >
+                    <AlertCircle className="w-4 h-4 shrink-0 mt-0.5" aria-hidden="true" />
+                    <span>{submitError}</span>
+                  </div>
+                )}
+
                 {/* Actions */}
                 <div className="sm:col-span-2 flex flex-wrap items-center justify-start gap-3 pt-1">
                   <button
                     type="button"
                     onClick={handleReset}
-                    className="px-7 py-2.5 rounded-lg bg-[#DFDFDF] hover:bg-[#D0D0D0] text-slate-800 text-sm font-medium transition-colors whitespace-nowrap cursor-pointer"
+                    disabled={submitting}
+                    className="px-7 py-2.5 rounded-lg bg-[#DFDFDF] hover:bg-[#D0D0D0] disabled:opacity-60 text-slate-800 text-sm font-medium transition-colors whitespace-nowrap cursor-pointer"
                   >
                     Cancel
                   </button>
                   <button
                     type="submit"
-                    className="px-8 py-2.5 rounded-lg bg-gradient-to-r from-[#007DF2] to-[#0099EB] hover:from-[#006AD6] hover:to-[#0087D4] text-white text-sm font-medium transition-all whitespace-nowrap cursor-pointer focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#008CE6]"
+                    disabled={submitting}
+                    className="inline-flex items-center justify-center gap-2 px-8 py-2.5 rounded-lg bg-gradient-to-r from-[#007DF2] to-[#0099EB] hover:from-[#006AD6] hover:to-[#0087D4] disabled:opacity-65 disabled:cursor-not-allowed text-white text-sm font-medium transition-all whitespace-nowrap cursor-pointer focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#008CE6]"
                   >
-                    Submit
+                    {submitting && <Loader2 className="w-4 h-4 animate-spin" aria-hidden="true" />}
+                    <span>{submitting ? 'Sending...' : 'Submit'}</span>
                   </button>
                 </div>
               </form>
-            )}
           </div>
         </Reveal>
       </section>
@@ -646,6 +684,11 @@ export default function ContactPage({
           </div>
         </div>
       </section>
+
+      <FormSuccessModal
+        info={successInfo}
+        onClose={() => setSuccessInfo(null)}
+      />
     </div>
   );
 }

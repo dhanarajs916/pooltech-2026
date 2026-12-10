@@ -1,5 +1,12 @@
 import { useState, type FormEvent } from 'react';
-import { ArrowRight, CheckCircle2, AlertCircle, PhoneCall } from 'lucide-react';
+import {
+  ArrowRight,
+  AlertCircle,
+  PhoneCall,
+  Loader2,
+} from 'lucide-react';
+import { submitPoolInquiry } from '../services/contactSubmit';
+import FormSuccessModal, { type SuccessModalInfo } from './FormSuccessModal';
 import Reveal from './Reveal';
 
 interface ContactSectionProps {
@@ -22,6 +29,7 @@ interface QuickFormState {
   name: string;
   phone: string;
   siteNote: string;
+  website: string;
 }
 
 interface QuickFormErrors {
@@ -35,6 +43,7 @@ const INITIAL_STATE: QuickFormState = {
   name: '',
   phone: '',
   siteNote: '',
+  website: '',
 };
 
 const PROCESS_STEPS = [
@@ -58,7 +67,9 @@ const PROCESS_STEPS = [
 export default function ContactSection({ onOpenContactPage }: ContactSectionProps) {
   const [form, setForm] = useState<QuickFormState>(INITIAL_STATE);
   const [errors, setErrors] = useState<QuickFormErrors>({});
-  const [submitted, setSubmitted] = useState(false);
+  const [submitting, setSubmitting] = useState(false);
+  const [submitError, setSubmitError] = useState<string | null>(null);
+  const [successInfo, setSuccessInfo] = useState<SuccessModalInfo | null>(null);
 
   const validate = (): QuickFormErrors => {
     const next: QuickFormErrors = {};
@@ -73,21 +84,47 @@ export default function ContactSection({ onOpenContactPage }: ContactSectionProp
     return next;
   };
 
-  const handleSubmit = (e: FormEvent) => {
+  const handleSubmit = async (e: FormEvent) => {
     e.preventDefault();
+    if (submitting) return;
     const validation = validate();
     if (Object.keys(validation).length > 0) {
       setErrors(validation);
       return;
     }
-    setErrors({});
-    setSubmitted(true);
-  };
 
-  const handleReset = () => {
-    setForm(INITIAL_STATE);
     setErrors({});
-    setSubmitted(false);
+    setSubmitError(null);
+    setSubmitting(true);
+
+    const result = await submitPoolInquiry({
+      formType: 'Home Quick Callback',
+      name: form.name,
+      phone: form.phone,
+      region: form.region,
+      service: form.topic,
+      siteNote: form.siteNote,
+      website: form.website,
+    });
+
+    setSubmitting(false);
+
+    if (!result.ok) {
+      setSubmitError(
+        result.error || 'Could not send your callback request. Please try again.'
+      );
+      return;
+    }
+
+    const submittedName = form.name.trim();
+    const submittedRegion = form.region;
+    const submittedPhone = form.phone.trim();
+    setForm(INITIAL_STATE);
+    setSuccessInfo({
+      title: 'Callback Request Sent!',
+      message: `Thank you, ${submittedName}. Our ${submittedRegion} engineering team has received your request and will call ${submittedPhone} shortly.`,
+      refId: result.refId,
+    });
   };
 
   return (
@@ -189,40 +226,17 @@ export default function ContactSection({ onOpenContactPage }: ContactSectionProp
 
           {/* Right 7 Columns: Fast 15-Second Quick Quote / Callback Form */}
           <div className="lg:col-span-7 p-7 sm:p-10 flex flex-col justify-center">
-            {submitted ? (
-              <div
-                role="status"
-                className="rounded-2xl bg-sky-50 border border-sky-200 p-7 text-center space-y-3"
-              >
-                <CheckCircle2 className="w-10 h-10 text-[#008CE6] mx-auto" aria-hidden="true" />
-                <h3 className="font-display text-xl font-bold text-slate-900">
-                  Callback Scheduled
-                </h3>
-                <p className="text-sm text-slate-600 max-w-md mx-auto leading-relaxed">
-                  Thank you, <span className="font-semibold text-slate-900">{form.name}</span>. Our{' '}
-                  <span className="font-semibold text-slate-900">{form.region}</span> team has noted your interest in{' '}
-                  <span className="font-semibold text-slate-900">{form.topic}</span> and will call{' '}
-                  <span className="font-semibold text-slate-900 tabular-nums">{form.phone}</span> shortly.
-                </p>
-                <div className="pt-2 flex flex-wrap items-center justify-center gap-3">
-                  <button
-                    type="button"
-                    onClick={handleReset}
-                    className="px-5 py-2.5 rounded-lg bg-[#008CE6] hover:bg-[#0076C4] text-white text-sm font-semibold transition-colors cursor-pointer whitespace-nowrap"
-                  >
-                    New Callback Request
-                  </button>
-                  <button
-                    type="button"
-                    onClick={onOpenContactPage}
-                    className="px-5 py-2.5 rounded-lg border border-sky-200 bg-white hover:bg-sky-50 text-slate-700 text-sm font-medium transition-colors cursor-pointer whitespace-nowrap"
-                  >
-                    Go to Contact Page
-                  </button>
-                </div>
-              </div>
-            ) : (
-              <form onSubmit={handleSubmit} noValidate className="space-y-6">
+            <form onSubmit={handleSubmit} noValidate className="space-y-6">
+                <input
+                  type="text"
+                  name="website"
+                  value={form.website}
+                  onChange={(e) => setForm((prev) => ({ ...prev, website: e.target.value }))}
+                  tabIndex={-1}
+                  autoComplete="off"
+                  aria-hidden="true"
+                  className="hidden"
+                />
                 {/* Step 1: Service Selection */}
                 <fieldset>
                   <legend className="block text-sm font-semibold text-slate-900 mb-2.5">
@@ -371,13 +385,25 @@ export default function ContactSection({ onOpenContactPage }: ContactSectionProp
                   </div>
                 </div>
 
+                {submitError && (
+                  <div
+                    role="alert"
+                    className="rounded-xl border border-red-200 bg-red-50 px-4 py-3 text-xs sm:text-sm text-red-700 flex items-start gap-2.5"
+                  >
+                    <AlertCircle className="w-4 h-4 shrink-0 mt-0.5" aria-hidden="true" />
+                    <span>{submitError}</span>
+                  </div>
+                )}
+
                 {/* Primary CTA + Secondary Full Contact Link */}
                 <div className="flex flex-wrap items-center justify-between gap-4 pt-1">
                   <button
                     type="submit"
-                    className="px-7 py-2.5 rounded-lg bg-gradient-to-r from-[#007DF2] to-[#0099EB] hover:from-[#006AD6] hover:to-[#0087D4] text-white text-sm font-semibold transition-all whitespace-nowrap cursor-pointer focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#008CE6]"
+                    disabled={submitting}
+                    className="inline-flex items-center justify-center gap-2 px-7 py-2.5 rounded-lg bg-gradient-to-r from-[#007DF2] to-[#0099EB] hover:from-[#006AD6] hover:to-[#0087D4] disabled:opacity-65 disabled:cursor-not-allowed text-white text-sm font-semibold transition-all whitespace-nowrap cursor-pointer focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#008CE6]"
                   >
-                    Request a Callback
+                    {submitting && <Loader2 className="w-4 h-4 animate-spin" aria-hidden="true" />}
+                    <span>{submitting ? 'Sending Request...' : 'Request a Callback'}</span>
                   </button>
 
                   <button
@@ -389,10 +415,14 @@ export default function ContactSection({ onOpenContactPage }: ContactSectionProp
                   </button>
                 </div>
               </form>
-            )}
           </div>
         </Reveal>
       </div>
+
+      <FormSuccessModal
+        info={successInfo}
+        onClose={() => setSuccessInfo(null)}
+      />
     </section>
   );
 }
