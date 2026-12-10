@@ -41,7 +41,7 @@ export const HERO_SLIDES: HeroSlide[] = [
     title: 'Build Your Dream Pool With Experts',
     description:
       'With decades of Middle East expertise, we create luxurious, high-quality pools that transform your home into a private retreat for relaxation, fitness, and entertainment.',
-    image: '/assets/pooltech/hero_villa.webp',
+    image: './assets/pooltech/hero_villa.webp',
     imageAlt: 'Modern architectural villa with a turquoise rectangular swimming pool and sun deck',
     highlight: 'Turnkey Villa Pools',
   },
@@ -50,7 +50,7 @@ export const HERO_SLIDES: HeroSlide[] = [
     title: 'Custom Spa, Sauna & Steam Rooms',
     description:
       'Extend your residence or hospitality property with custom-built hydrotherapy spas, aromatic steam suites, and Finnish saunas engineered for year-round comfort.',
-    image: '/assets/pooltech/project_jabal.webp',
+    image: './assets/pooltech/project_jabal.webp',
     imageAlt: 'Luxury resort poolside loungers and shaded cabanas surrounded by tropical greenery',
     highlight: 'Wellness Engineering',
   },

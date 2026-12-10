@@ -19,8 +19,8 @@ export function BrandLogo({
     <img
       src={
         variant === 'dark'
-          ? '/assets/pooltech/logo_horizontal_dark.webp'
-          : '/assets/pooltech/logo_horizontal.webp'
+          ? './assets/pooltech/logo_horizontal_dark.webp'
+          : './assets/pooltech/logo_horizontal.webp'
       }
       alt="Swimsolve PoolTech International LLP"
       referrerPolicy="no-referrer"
