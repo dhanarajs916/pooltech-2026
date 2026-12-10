@@ -15,6 +15,52 @@ import ScrollControls from './components/ScrollControls';
 
 type PageView = 'home' | 'about' | 'gallery' | 'services' | 'contact';
 
+const PAGE_SEO: Record<
+  PageView,
+  { title: string; description: string; image: string }
+> = {
+  home: {
+    title: 'PoolTech International | Swimming Pool Construction & Design',
+    description:
+      'Custom swimming pool design, structural & MEP drawings, construction, equipment supply, and maintenance across Oman and India. Request a quote today.',
+    image: '/assets/pooltech/hero_swimmer.webp',
+  },
+  about: {
+    title: 'About Us | PoolTech International Pool Engineers Since 2010',
+    description:
+      'Established in December 2010, PoolTech International designs, constructs, and maintains luxury residential and resort pools across Oman, the Middle East, and India.',
+    image: '/assets/aistudio/IMG-20261208-WA0539_214b3c77.webp',
+  },
+  gallery: {
+    title: 'Completed Pool Gallery | PoolTech International Projects',
+    description:
+      'Browse infinity pools, villa courtyard pools, indoor marble waterfall pools, and resort pool installations completed by PoolTech International in Oman and India.',
+    image: '/assets/aistudio/IMG-20261208-WA0538_a16cb7ce.webp',
+  },
+  services: {
+    title: 'Pool Engineering, Construction & Equipment | PoolTech',
+    description:
+      'Explore structural & MEP pool drawings, installation guidance, turnkey construction, dealer-price pool equipment supply, and warranty-backed maintenance plans.',
+    image: '/assets/aistudio/IMG-20261208-WA0542_cbb768a4.webp',
+  },
+  contact: {
+    title: 'Contact PoolTech International | Oman & India Offices',
+    description:
+      'Contact our swimming pool engineering teams in Muscat, Oman (+968 9764 3424) and Kochi, India (+91 977 816 4809) for drawings, quotes, or site visits.',
+    image: '/assets/aistudio/IMG-20261208-WA0547_e168654d.webp',
+  },
+};
+
+function upsertMetaTag(attr: 'name' | 'property', key: string, content: string) {
+  let el = document.querySelector<HTMLMetaElement>(`meta[${attr}="${key}"]`);
+  if (!el) {
+    el = document.createElement('meta');
+    el.setAttribute(attr, key);
+    document.head.appendChild(el);
+  }
+  el.setAttribute('content', content);
+}
+
 interface ContactPreset {
   subject?: string;
   service?: string;
@@ -26,6 +72,30 @@ export default function App() {
   const [page, setPage] = useState<PageView>('home');
   const [contactPreset, setContactPreset] = useState<ContactPreset>({ key: 0 });
   const pendingSectionRef = useRef<string | null>(null);
+
+  useEffect(() => {
+    const seo = PAGE_SEO[page];
+    const canonicalUrl = `${window.location.origin}${window.location.pathname}`;
+    const absoluteImage = `${window.location.origin}${seo.image}`;
+
+    document.title = seo.title;
+    upsertMetaTag('name', 'description', seo.description);
+    upsertMetaTag('property', 'og:title', seo.title);
+    upsertMetaTag('property', 'og:description', seo.description);
+    upsertMetaTag('property', 'og:url', canonicalUrl);
+    upsertMetaTag('property', 'og:image', absoluteImage);
+    upsertMetaTag('name', 'twitter:title', seo.title);
+    upsertMetaTag('name', 'twitter:description', seo.description);
+    upsertMetaTag('name', 'twitter:image', absoluteImage);
+
+    let canonical = document.querySelector<HTMLLinkElement>('link[rel="canonical"]');
+    if (!canonical) {
+      canonical = document.createElement('link');
+      canonical.setAttribute('rel', 'canonical');
+      document.head.appendChild(canonical);
+    }
+    canonical.setAttribute('href', canonicalUrl);
+  }, [page]);
 
   const navigateTo = useCallback(
     (href: string) => {
