@@ -2,6 +2,7 @@ import { useState, useEffect } from 'react';
 import { MapPin, X, ArrowRight, Droplets } from 'lucide-react';
 import { PROJECTS, type ProjectItem } from '../data/pooltechData';
 import Reveal from './Reveal';
+import AquaTiltCard from './AquaTiltCard';
 
 interface ProjectsSectionProps {
   onRequestSimilar: (projectName: string) => void;
@@ -47,54 +48,62 @@ export default function ProjectsSection({
               delay={idx * 0.08}
               className="w-full max-w-[296px]"
             >
-              <button
-                type="button"
-                onClick={() => setSelectedProject(project)}
-                style={{
-                  background: 'linear-gradient(180deg, #C5E6FF 0%, #FFFFFF 70.29%)',
-                  borderRadius: '250px',
-                }}
-                className="group relative overflow-hidden w-full h-[495px] text-center flex flex-col items-center justify-between transition-all duration-200 hover:-translate-y-1 hover:shadow-xl cursor-pointer focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#008CE6]"
+              <AquaTiltCard
+                maxTilt={2.5}
+                liftPx={3}
+                shimmerIntensity="medium"
+                className="w-full rounded-[250px] hover:shadow-xl hover:shadow-sky-900/10"
+                shimmerClassName="rounded-[250px]"
               >
-                {/* Official Subtle Diagonal Texture Overlay */}
-                <img
-                  src="./assets/aistudio/amazing-work-cardbg_5e601ac7.webp"
-                  alt=""
-                  aria-hidden="true"
-                  referrerPolicy="no-referrer"
-                  className="absolute inset-0 w-full h-full object-cover pointer-events-none select-none"
-                />
+                <button
+                  type="button"
+                  onClick={() => setSelectedProject(project)}
+                  style={{
+                    background: 'linear-gradient(180deg, #C5E6FF 0%, #FFFFFF 70.29%)',
+                    borderRadius: '250px',
+                  }}
+                  className="group relative z-10 overflow-hidden w-full h-[495px] text-center flex flex-col items-center justify-between transition-shadow duration-200 cursor-pointer focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#008CE6]"
+                >
+                  {/* Official Subtle Diagonal Texture Overlay */}
+                  <img
+                    src="./assets/aistudio/amazing-work-cardbg_5e601ac7.webp"
+                    alt=""
+                    aria-hidden="true"
+                    referrerPolicy="no-referrer"
+                    className="absolute inset-0 w-full h-full object-cover pointer-events-none select-none"
+                  />
 
-                {/* Centered Title & Location with Even Padding */}
-                <div className="relative z-10 w-full pt-12 pb-4 px-6 flex flex-col items-center justify-center text-center shrink-0 min-h-[150px]">
-                  <h3 className="font-sans text-sm sm:text-[15px] font-bold uppercase tracking-wide text-slate-900 leading-snug text-balance">
-                    {project.name}
-                  </h3>
-                  <p className="mt-1.5 text-sm font-normal text-slate-700">
-                    {project.location}
-                  </p>
-                </div>
+                  {/* Centered Title & Location with Even Padding */}
+                  <div className="relative z-10 w-full pt-12 pb-4 px-6 flex flex-col items-center justify-center text-center shrink-0 min-h-[150px]">
+                    <h3 className="font-sans text-sm sm:text-[15px] font-bold uppercase tracking-wide text-slate-900 leading-snug text-balance">
+                      {project.name}
+                    </h3>
+                    <p className="mt-1.5 text-sm font-normal text-slate-700">
+                      {project.location}
+                    </p>
+                  </div>
 
-                {/* Vertical Oval Pool Photo Filled Both Sides & Bottom */}
-                <div className="relative z-10 h-[345px] w-full rounded-t-[250px] overflow-hidden shrink-0">
-                  {!imgErrors[project.id] ? (
-                    <img
-                      src={project.image}
-                      alt={project.imageAlt}
-                      referrerPolicy="no-referrer"
-                      onError={() =>
-                        setImgErrors((prev) => ({ ...prev, [project.id]: true }))
-                      }
-                      className="w-full h-full object-cover object-center transition-transform duration-300 group-hover:scale-105"
-                    />
-                  ) : (
-                    <div className="w-full h-full flex flex-col items-center justify-center bg-gradient-to-br from-sky-500 to-sky-700 text-white p-6">
-                      <Droplets className="w-8 h-8 mb-2 text-sky-100" aria-hidden="true" />
-                      <span className="text-xs font-semibold">{project.name}</span>
-                    </div>
-                  )}
-                </div>
-              </button>
+                  {/* Vertical Oval Pool Photo Filled Both Sides & Bottom */}
+                  <div className="relative z-10 h-[345px] w-full rounded-t-[250px] overflow-hidden shrink-0">
+                    {!imgErrors[project.id] ? (
+                      <img
+                        src={project.image}
+                        alt={project.imageAlt}
+                        referrerPolicy="no-referrer"
+                        onError={() =>
+                          setImgErrors((prev) => ({ ...prev, [project.id]: true }))
+                        }
+                        className="w-full h-full object-cover object-center transition-transform duration-300 group-hover:scale-105"
+                      />
+                    ) : (
+                      <div className="w-full h-full flex flex-col items-center justify-center bg-gradient-to-br from-sky-500 to-sky-700 text-white p-6">
+                        <Droplets className="w-8 h-8 mb-2 text-sky-100" aria-hidden="true" />
+                        <span className="text-xs font-semibold">{project.name}</span>
+                      </div>
+                    )}
+                  </div>
+                </button>
+              </AquaTiltCard>
             </Reveal>
           ))}
         </div>

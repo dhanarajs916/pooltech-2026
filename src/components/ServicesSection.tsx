@@ -1,6 +1,7 @@
 import { useState } from 'react';
 import { SERVICE_PILLARS } from '../data/pooltechData';
 import Reveal from './Reveal';
+import AquaTiltCard from './AquaTiltCard';
 
 interface ServicesSectionProps {
   onExploreAbout: () => void;
@@ -99,12 +100,13 @@ export default function ServicesSection({
               {SERVICE_PILLARS.map((pillar) => {
                 const isSelected = selectedPillar === pillar.number;
                 return (
-                  <div
+                  <AquaTiltCard
                     key={pillar.number}
-                    className={`rounded-2xl p-[1.2px] transition-all duration-150 ${
+                    maxTilt={3}
+                    className={`rounded-2xl p-[1.2px] ${
                       isSelected
                         ? 'bg-gradient-to-br from-[#007DF2] via-[#38A9F0] to-[#BAE6FD] shadow-md'
-                        : 'bg-gradient-to-br from-[#38A9F0]/75 via-[#8FD3FA]/35 to-white/30'
+                        : 'bg-gradient-to-br from-[#38A9F0]/75 via-[#8FD3FA]/35 to-white/30 hover:shadow-lg hover:shadow-sky-900/10'
                     }`}
                   >
                     <button
@@ -114,7 +116,7 @@ export default function ServicesSection({
                           prev === pillar.number ? null : pillar.number
                         )
                       }
-                      className="w-full h-full text-left rounded-[15px] bg-white/88 backdrop-blur-sm hover:bg-white/95 p-5 transition-colors cursor-pointer focus-visible:outline-2 focus-visible:outline-[#008CE6]"
+                      className="relative z-10 w-full h-full text-left rounded-[15px] bg-white/88 backdrop-blur-sm hover:bg-white/95 p-5 transition-colors cursor-pointer focus-visible:outline-2 focus-visible:outline-[#008CE6]"
                     >
                       <span className="font-display text-4xl font-bold tabular-nums leading-none block bg-gradient-to-b from-[#0075EB] via-[#1C98EE] to-[#B8E3FC] bg-clip-text text-transparent">
                         {Number(pillar.number)}
@@ -126,7 +128,7 @@ export default function ServicesSection({
                         {pillar.summary}
                       </p>
                     </button>
-                  </div>
+                  </AquaTiltCard>
                 );
               })}
             </div>
@@ -138,12 +140,13 @@ export default function ServicesSection({
                 {[SERVICE_PILLARS[0], SERVICE_PILLARS[2], SERVICE_PILLARS[4]].map((pillar) => {
                   const isSelected = selectedPillar === pillar.number;
                   return (
-                    <div
+                    <AquaTiltCard
                       key={pillar.number}
-                      className={`rounded-2xl p-[1.2px] transition-all duration-150 ${
+                      maxTilt={3.2}
+                      className={`rounded-2xl p-[1.2px] ${
                         isSelected
                           ? 'bg-gradient-to-br from-[#007DF2] via-[#38A9F0] to-[#BAE6FD] shadow-md'
-                          : 'bg-gradient-to-br from-[#38A9F0]/75 via-[#8FD3FA]/35 to-white/30'
+                          : 'bg-gradient-to-br from-[#38A9F0]/75 via-[#8FD3FA]/35 to-white/30 hover:shadow-lg hover:shadow-sky-900/10'
                       }`}
                     >
                       <button
@@ -153,7 +156,7 @@ export default function ServicesSection({
                             prev === pillar.number ? null : pillar.number
                           )
                         }
-                        className="w-full h-full text-left rounded-[15px] bg-white/88 backdrop-blur-sm hover:bg-white/95 p-5 transition-colors cursor-pointer focus-visible:outline-2 focus-visible:outline-[#008CE6]"
+                        className="relative z-10 w-full h-full text-left rounded-[15px] bg-white/88 backdrop-blur-sm hover:bg-white/95 p-5 transition-colors cursor-pointer focus-visible:outline-2 focus-visible:outline-[#008CE6]"
                       >
                         <span className="font-display text-4xl sm:text-[40px] font-bold tabular-nums leading-none block bg-gradient-to-b from-[#0075EB] via-[#1C98EE] to-[#B8E3FC] bg-clip-text text-transparent">
                           {Number(pillar.number)}
@@ -165,7 +168,7 @@ export default function ServicesSection({
                           {pillar.summary}
                         </p>
                       </button>
-                    </div>
+                    </AquaTiltCard>
                   );
                 })}
               </div>
@@ -247,12 +250,13 @@ export default function ServicesSection({
                 {[SERVICE_PILLARS[1], SERVICE_PILLARS[3]].map((pillar) => {
                   const isSelected = selectedPillar === pillar.number;
                   return (
-                    <div
+                    <AquaTiltCard
                       key={pillar.number}
-                      className={`rounded-2xl p-[1.2px] transition-all duration-150 ${
+                      maxTilt={3.2}
+                      className={`rounded-2xl p-[1.2px] ${
                         isSelected
                           ? 'bg-gradient-to-br from-[#007DF2] via-[#38A9F0] to-[#BAE6FD] shadow-md'
-                          : 'bg-gradient-to-br from-[#38A9F0]/75 via-[#8FD3FA]/35 to-white/30'
+                          : 'bg-gradient-to-br from-[#38A9F0]/75 via-[#8FD3FA]/35 to-white/30 hover:shadow-lg hover:shadow-sky-900/10'
                       }`}
                     >
                       <button
@@ -262,7 +266,7 @@ export default function ServicesSection({
                             prev === pillar.number ? null : pillar.number
                           )
                         }
-                        className="w-full h-full text-left rounded-[15px] bg-white/88 backdrop-blur-sm hover:bg-white/95 p-5 transition-colors cursor-pointer focus-visible:outline-2 focus-visible:outline-[#008CE6]"
+                        className="relative z-10 w-full h-full text-left rounded-[15px] bg-white/88 backdrop-blur-sm hover:bg-white/95 p-5 transition-colors cursor-pointer focus-visible:outline-2 focus-visible:outline-[#008CE6]"
                       >
                         <span className="font-display text-4xl sm:text-[40px] font-bold tabular-nums leading-none block bg-gradient-to-b from-[#0075EB] via-[#1C98EE] to-[#B8E3FC] bg-clip-text text-transparent">
                           {Number(pillar.number)}
@@ -274,7 +278,7 @@ export default function ServicesSection({
                           {pillar.summary}
                         </p>
                       </button>
-                    </div>
+                    </AquaTiltCard>
                   );
                 })}
               </div>

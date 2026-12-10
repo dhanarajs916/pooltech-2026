@@ -136,9 +136,34 @@
   animation-play-state: running;
 }
 
+.aqua-tilt-card {
+  transform: perspective(950px) translate3d(0, var(--aqua-lift, 0px), 0)
+    rotateX(var(--aqua-rx, 0deg)) rotateY(var(--aqua-ry, 0deg));
+  transition: transform 280ms cubic-bezier(0.22, 1, 0.36, 1),
+    box-shadow 220ms cubic-bezier(0.22, 1, 0.36, 1);
+  transform-style: preserve-3d;
+  will-change: transform;
+}
+
+.aqua-tilt-card:hover {
+  transition: transform 95ms ease-out,
+    box-shadow 220ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+@media (hover: none) {
+  .aqua-tilt-card {
+    transform: none;
+  }
+}
+
 @media (prefers-reduced-motion: reduce) {
   html {
     scroll-behavior: auto;
+  }
+
+  .aqua-tilt-card {
+    transform: none;
+    transition: none;
   }
 
   .animate-wave-slow,
