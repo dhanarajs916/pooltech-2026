@@ -68,8 +68,29 @@ interface ContactPreset {
   key: number;
 }
 
+const getInitialPage = (): PageView => {
+  const hash = window.location.hash.replace('#', '');
+  if (hash === 'about' || hash === 'gallery' || hash === 'services' || hash === 'contact') {
+    return hash;
+  }
+  return 'home';
+};
+
 export default function App() {
-  const [page, setPage] = useState<PageView>('home');
+  const [page, setPage] = useState<PageView>(getInitialPage);
+
+  useEffect(() => {
+    const handleHashChange = () => {
+      const hash = window.location.hash.replace('#', '');
+      if (hash === 'about' || hash === 'gallery' || hash === 'services' || hash === 'contact') {
+        setPage(hash);
+      } else {
+        setPage('home');
+      }
+    };
+    window.addEventListener('hashchange', handleHashChange);
+    return () => window.removeEventListener('hashchange', handleHashChange);
+  }, []);
   const [contactPreset, setContactPreset] = useState<ContactPreset>({ key: 0 });
   const pendingSectionRef = useRef<string | null>(null);
 
@@ -108,9 +129,14 @@ export default function App() {
             scrollToForm: false,
           }));
         }
+        window.location.hash = id;
         setPage(id);
         window.scrollTo({ top: 0, behavior: 'smooth' });
         return;
+      }
+
+      if (window.location.hash) {
+        window.history.replaceState(null, '', window.location.pathname + window.location.search);
       }
 
       if (page !== 'home') {
@@ -158,6 +184,7 @@ export default function App() {
       scrollToForm: true,
       key: prev.key + 1,
     }));
+    window.location.hash = 'contact';
     setPage('contact');
   }, []);
 
