@@ -355,7 +355,7 @@ try {
     if ($scriptDir === '/') {
         $scriptDir = '';
     }
-    $logoUrl = "{$scheme}://{$rawHost}{$scriptDir}/assets/pooltech/logo_horizontal_dark.png";
+    $logoUrl = "{$scheme}://{$rawHost}{$scriptDir}/assets/pooltech/logo_horizontal.png";
 
     $defaultFrom = (stripos($rootHost, 'pooltechoman.com') !== false)
         ? 'service@pooltechoman.com'
