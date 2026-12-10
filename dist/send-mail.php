@@ -65,16 +65,20 @@ function load_mail_config(): array {
     $candidates = [
         dirname(__DIR__, 2) . '/pooltech-mail-config.php', // /home1/user/pooltech-mail-config.php (outside webroot)
         dirname(__DIR__) . '/pooltech-mail-config.php',    // /home1/user/public_html/pooltech-mail-config.php (outside /beta/)
+        __DIR__ . '/pooltech-mail-config.php',             // /home1/user/public_html/beta/pooltech-mail-config.php (blocked by .htaccess)
     ];
     foreach ($candidates as $path) {
         if (@is_file($path) && @is_readable($path)) {
             $loaded = include $path;
             if (is_array($loaded)) {
+                $loaded['_config_found'] = true;
                 return $loaded;
             }
         }
     }
     return [
+        '_config_found'   => false,
+        'resend_api_key'  => getenv('POOLTECH_RESEND_API_KEY') ?: '',
         'smtp_host'       => getenv('POOLTECH_SMTP_HOST') ?: '',
         'smtp_port'       => (int)(getenv('POOLTECH_SMTP_PORT') ?: 465),
         'smtp_encryption' => getenv('POOLTECH_SMTP_ENCRYPTION') ?: 'ssl',
@@ -83,6 +87,54 @@ function load_mail_config(): array {
         'from_email'      => getenv('POOLTECH_SMTP_FROM') ?: '',
         'to_email'        => getenv('POOLTECH_MAIL_TO') ?: '',
     ];
+}
+
+function resend_send_mail(
+    string $apiKey,
+    string $fromEmail,
+    string $toEmail,
+    string $rawSubject,
+    string $replyTo,
+    string $htmlBody,
+    string $plainBody,
+    string &$errOut
+): bool {
+    if (!function_exists('curl_init')) {
+        $errOut = 'cURL extension missing';
+        return false;
+    }
+    $payload = [
+        'from'    => "PoolTech Website <{$fromEmail}>",
+        'to'      => [$toEmail],
+        'subject' => $rawSubject,
+        'html'    => $htmlBody,
+        'text'    => $plainBody,
+    ];
+    if ($replyTo !== '') {
+        $payload['reply_to'] = $replyTo;
+    }
+
+    $ch = curl_init('https://api.resend.com/emails');
+    curl_setopt_array($ch, [
+        CURLOPT_POST           => true,
+        CURLOPT_RETURNTRANSFER => true,
+        CURLOPT_TIMEOUT        => 15,
+        CURLOPT_HTTPHEADER     => [
+            'Authorization: Bearer ' . $apiKey,
+            'Content-Type: application/json',
+        ],
+        CURLOPT_POSTFIELDS     => json_encode($payload),
+    ]);
+    $resp = curl_exec($ch);
+    $status = (int) curl_getinfo($ch, CURLINFO_HTTP_CODE);
+    $curlErr = curl_error($ch);
+    curl_close($ch);
+
+    if ($status >= 200 && $status < 300) {
+        return true;
+    }
+    $errOut = $curlErr !== '' ? $curlErr : "HTTP {$status}: " . safe_substr((string)$resp, 140);
+    return false;
 }
 
 function smtp_read($fp): array {
@@ -104,11 +156,12 @@ function smtp_read($fp): array {
     return [$code, trim($lines)];
 }
 
-function smtp_expect($fp, array $expected, string $cmd = ''): bool {
+function smtp_expect($fp, array $expected, string $cmd, string &$lastResp): bool {
     if ($cmd !== '') {
         fwrite($fp, $cmd . "\r\n");
     }
-    [$code] = smtp_read($fp);
+    [$code, $resp] = smtp_read($fp);
+    $lastResp = $resp;
     return in_array($code, $expected, true);
 }
 
@@ -122,15 +175,18 @@ function smtp_send_mail(
     string $plainEncodedCrlf,
     string $htmlEncodedCrlf,
     string $messageId,
-    string $ehloHost
+    string $ehloHost,
+    string &$errOut
 ): bool {
     $host = clean_line($cfg['smtp_host'] ?? '', 180);
     $port = (int)($cfg['smtp_port'] ?? 465);
     $enc  = strtolower(clean_line($cfg['smtp_encryption'] ?? ($port === 465 ? 'ssl' : 'tls'), 16));
     $user = clean_line($cfg['smtp_user'] ?? '', 180);
     $pass = (string)($cfg['smtp_pass'] ?? '');
+    $verifyPeerName = array_key_exists('smtp_verify_peer_name', $cfg) ? (bool)$cfg['smtp_verify_peer_name'] : true;
 
     if ($host === '' || $port <= 0 || $user === '' || $pass === '') {
+        $errOut = 'Incomplete SMTP configuration';
         return false;
     }
 
@@ -138,37 +194,39 @@ function smtp_send_mail(
     $ctx = stream_context_create([
         'ssl' => [
             'verify_peer'      => true,
-            'verify_peer_name' => true,
+            'verify_peer_name' => $verifyPeerName,
         ],
     ]);
 
     $fp = @stream_socket_client($remote, $errno, $errstr, 15, STREAM_CLIENT_CONNECT, $ctx);
     if (!$fp) {
+        $errOut = "Connect failed ({$errno}): {$errstr}";
         return false;
     }
     stream_set_timeout($fp, 15);
 
     $ok = false;
+    $lastResp = '';
     do {
-        if (!smtp_expect($fp, [220])) break;
-        if (!smtp_expect($fp, [250], "EHLO {$ehloHost}")) break;
+        if (!smtp_expect($fp, [220], '', $lastResp)) { $errOut = "Greeting: {$lastResp}"; break; }
+        if (!smtp_expect($fp, [250], "EHLO {$ehloHost}", $lastResp)) { $errOut = "EHLO: {$lastResp}"; break; }
 
         if ($enc === 'tls') {
-            if (!smtp_expect($fp, [220], 'STARTTLS')) break;
+            if (!smtp_expect($fp, [220], 'STARTTLS', $lastResp)) { $errOut = "STARTTLS: {$lastResp}"; break; }
             $crypto = defined('STREAM_CRYPTO_METHOD_TLSv1_3_CLIENT')
                 ? (STREAM_CRYPTO_METHOD_TLSv1_2_CLIENT | STREAM_CRYPTO_METHOD_TLSv1_3_CLIENT)
                 : STREAM_CRYPTO_METHOD_TLSv1_2_CLIENT;
-            if (!@stream_socket_enable_crypto($fp, true, $crypto)) break;
-            if (!smtp_expect($fp, [250], "EHLO {$ehloHost}")) break;
+            if (!@stream_socket_enable_crypto($fp, true, $crypto)) { $errOut = 'TLS handshake failed'; break; }
+            if (!smtp_expect($fp, [250], "EHLO {$ehloHost}", $lastResp)) { $errOut = "EHLO2: {$lastResp}"; break; }
         }
 
-        if (!smtp_expect($fp, [334], 'AUTH LOGIN')) break;
-        if (!smtp_expect($fp, [334], base64_encode($user))) break;
-        if (!smtp_expect($fp, [235], base64_encode($pass))) break;
+        if (!smtp_expect($fp, [334], 'AUTH LOGIN', $lastResp)) { $errOut = "AUTH: {$lastResp}"; break; }
+        if (!smtp_expect($fp, [334], base64_encode($user), $lastResp)) { $errOut = "USER: {$lastResp}"; break; }
+        if (!smtp_expect($fp, [235], base64_encode($pass), $lastResp)) { $errOut = "PASS: {$lastResp}"; break; }
 
-        if (!smtp_expect($fp, [250], "MAIL FROM:<{$fromEmail}>")) break;
-        if (!smtp_expect($fp, [250, 251], "RCPT TO:<{$toEmail}>")) break;
-        if (!smtp_expect($fp, [354], 'DATA')) break;
+        if (!smtp_expect($fp, [250], "MAIL FROM:<{$fromEmail}>", $lastResp)) { $errOut = "MAIL FROM: {$lastResp}"; break; }
+        if (!smtp_expect($fp, [250, 251], "RCPT TO:<{$toEmail}>", $lastResp)) { $errOut = "RCPT TO: {$lastResp}"; break; }
+        if (!smtp_expect($fp, [354], 'DATA', $lastResp)) { $errOut = "DATA: {$lastResp}"; break; }
 
         $smtpHeaders = [
             'Date: ' . gmdate('r'),
@@ -197,8 +255,11 @@ function smtp_send_mail(
         $stuffed  = preg_replace('/^\./m', '..', $fullData) ?? $fullData;
 
         fwrite($fp, $stuffed . "\r\n.\r\n");
-        [$dataCode] = smtp_read($fp);
-        if ($dataCode !== 250) break;
+        [$dataCode, $dataResp] = smtp_read($fp);
+        if ($dataCode !== 250) {
+            $errOut = "END DATA: {$dataResp}";
+            break;
+        }
 
         fwrite($fp, "QUIT\r\n");
         $ok = true;
@@ -463,10 +524,23 @@ try {
     $boundary = 'pt_' . safe_random_hex(12);
     $messageId = '<' . safe_random_hex(8) . '@' . $rootHost . '>';
 
-    // 1. Prefer authenticated SMTP when configured (works even when PHP mail() is disabled)
+    // 1. Resend HTTPS API (works over port 443 even if SMTP ports 465/587 are firewalled)
+    if (!empty($cfg['resend_api_key'])) {
+        $resendErr = '';
+        if (resend_send_mail((string)$cfg['resend_api_key'], $fromEmail, $recipient, $rawSubject, $email, $htmlBody, $plainBody, $resendErr)) {
+            echo json_encode(['ok' => true, 'channel' => 'resend', 'refId' => $refId]);
+            exit;
+        }
+        http_response_code(502);
+        echo json_encode(['ok' => false, 'error' => "Resend failed: {$resendErr}"]);
+        exit;
+    }
+
+    // 2. Authenticated SMTP when configured
     if (!empty($cfg['smtp_host']) && !empty($cfg['smtp_user']) && !empty($cfg['smtp_pass'])) {
         $plainCrlf = chunk_split(base64_encode($plainBody), 76, "\r\n");
         $htmlCrlf  = chunk_split(base64_encode($htmlBody), 76, "\r\n");
+        $smtpErr = '';
 
         $smtpSent = smtp_send_mail(
             $cfg,
@@ -478,19 +552,29 @@ try {
             $plainCrlf,
             $htmlCrlf,
             $messageId,
-            $rootHost
+            $rootHost,
+            $smtpErr
         );
 
         if ($smtpSent) {
             echo json_encode(['ok' => true, 'channel' => 'smtp', 'refId' => $refId]);
             exit;
         }
+
+        http_response_code(502);
+        echo json_encode(['ok' => false, 'error' => "SMTP delivery failed: {$smtpErr}"]);
+        exit;
     }
 
-    // 2. Fallback to native PHP mail() if enabled on the host
+    // 3. Fallback to native PHP mail() if enabled on the host
     if (!function_exists('mail')) {
         http_response_code(502);
-        echo json_encode(['ok' => false, 'error' => 'PHP mail() is disabled on host; configure SMTP in pooltech-mail-config.php']);
+        echo json_encode([
+            'ok' => false,
+            'error' => !empty($cfg['_config_found'])
+                ? 'pooltech-mail-config.php loaded, but SMTP/Resend keys are empty'
+                : 'PHP mail() is disabled on host and pooltech-mail-config.php was not found',
+        ]);
         exit;
     }
 

@@ -1,0 +1,3 @@
+<FilesMatch "mail-config.*\.php$">
+  Require all denied
+</FilesMatch>

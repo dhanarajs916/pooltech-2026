@@ -23,31 +23,31 @@ const PAGE_SEO: Record<
     title: 'PoolTech International | Swimming Pool Construction & Design',
     description:
       'Custom swimming pool design, structural & MEP drawings, construction, equipment supply, and maintenance across Oman and India. Request a quote today.',
-    image: '/assets/pooltech/hero_swimmer.webp',
+    image: './assets/pooltech/hero_swimmer.webp',
   },
   about: {
     title: 'About Us | PoolTech International Pool Engineers Since 2010',
     description:
       'Established in December 2010, PoolTech International designs, constructs, and maintains luxury residential and resort pools across Oman, the Middle East, and India.',
-    image: '/assets/aistudio/IMG-20261208-WA0539_214b3c77.webp',
+    image: './assets/aistudio/IMG-20261208-WA0539_214b3c77.webp',
   },
   gallery: {
     title: 'Completed Pool Gallery | PoolTech International Projects',
     description:
       'Browse infinity pools, villa courtyard pools, indoor marble waterfall pools, and resort pool installations completed by PoolTech International in Oman and India.',
-    image: '/assets/aistudio/IMG-20261208-WA0538_a16cb7ce.webp',
+    image: './assets/aistudio/IMG-20261208-WA0538_a16cb7ce.webp',
   },
   services: {
     title: 'Pool Engineering, Construction & Equipment | PoolTech',
     description:
       'Explore structural & MEP pool drawings, installation guidance, turnkey construction, dealer-price pool equipment supply, and warranty-backed maintenance plans.',
-    image: '/assets/aistudio/IMG-20261208-WA0542_cbb768a4.webp',
+    image: './assets/aistudio/IMG-20261208-WA0542_cbb768a4.webp',
   },
   contact: {
     title: 'Contact PoolTech International | Oman & India Offices',
     description:
       'Contact our swimming pool engineering teams in Muscat, Oman (+968 9764 3424) and Kochi, India (+91 977 816 4809) for drawings, quotes, or site visits.',
-    image: '/assets/aistudio/IMG-20261208-WA0547_e168654d.webp',
+    image: './assets/aistudio/IMG-20261208-WA0547_e168654d.webp',
   },
 };
 
