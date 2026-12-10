@@ -1,4 +1,4 @@
-import { useState, useEffect, useCallback, useRef } from 'react';
+import { useState, useEffect, useLayoutEffect, useCallback, useRef } from 'react';
 import { MotionConfig } from 'motion/react';
 import Navbar from './components/Navbar';
 import HeroSection from './components/HeroSection';
@@ -93,6 +93,20 @@ export default function App() {
   }, []);
   const [contactPreset, setContactPreset] = useState<ContactPreset>({ key: 0 });
   const pendingSectionRef = useRef<string | null>(null);
+  const skipTopResetRef = useRef(false);
+
+  useLayoutEffect(() => {
+    if (skipTopResetRef.current) {
+      skipTopResetRef.current = false;
+      return;
+    }
+    if (page === 'home' && pendingSectionRef.current && pendingSectionRef.current !== 'home') {
+      return;
+    }
+    window.scrollTo({ top: 0, left: 0, behavior: 'instant' as ScrollBehavior });
+    document.documentElement.scrollTop = 0;
+    document.body.scrollTop = 0;
+  }, [page]);
 
   useEffect(() => {
     const seo = PAGE_SEO[page];
@@ -129,9 +143,14 @@ export default function App() {
             scrollToForm: false,
           }));
         }
-        window.location.hash = id;
-        setPage(id);
-        window.scrollTo({ top: 0, behavior: 'smooth' });
+        if (window.location.hash !== `#${id}`) {
+          window.history.pushState(null, '', `#${id}`);
+        }
+        if (page === id) {
+          window.scrollTo({ top: 0, behavior: 'smooth' });
+        } else {
+          setPage(id);
+        }
         return;
       }
 
@@ -165,7 +184,7 @@ export default function App() {
 
     const frame = window.requestAnimationFrame(() => {
       if (targetId === 'home') {
-        window.scrollTo({ top: 0, behavior: 'smooth' });
+        window.scrollTo({ top: 0, left: 0, behavior: 'instant' as ScrollBehavior });
         return;
       }
       const target = document.getElementById(targetId);
@@ -178,13 +197,16 @@ export default function App() {
   }, [page]);
 
   const handleConsultClick = useCallback((topic?: string, serviceCategory?: string) => {
+    skipTopResetRef.current = true;
     setContactPreset((prev) => ({
       subject: topic,
       service: serviceCategory ?? '',
       scrollToForm: true,
       key: prev.key + 1,
     }));
-    window.location.hash = 'contact';
+    if (window.location.hash !== '#contact') {
+      window.history.pushState(null, '', '#contact');
+    }
     setPage('contact');
   }, []);
 
