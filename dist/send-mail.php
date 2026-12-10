@@ -61,6 +61,153 @@ function esc(string $val): string {
     return htmlspecialchars($val, ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8');
 }
 
+function load_mail_config(): array {
+    $candidates = [
+        dirname(__DIR__, 2) . '/pooltech-mail-config.php', // /home1/user/pooltech-mail-config.php (outside webroot)
+        dirname(__DIR__) . '/pooltech-mail-config.php',    // /home1/user/public_html/pooltech-mail-config.php (outside /beta/)
+    ];
+    foreach ($candidates as $path) {
+        if (@is_file($path) && @is_readable($path)) {
+            $loaded = include $path;
+            if (is_array($loaded)) {
+                return $loaded;
+            }
+        }
+    }
+    return [
+        'smtp_host'       => getenv('POOLTECH_SMTP_HOST') ?: '',
+        'smtp_port'       => (int)(getenv('POOLTECH_SMTP_PORT') ?: 465),
+        'smtp_encryption' => getenv('POOLTECH_SMTP_ENCRYPTION') ?: 'ssl',
+        'smtp_user'       => getenv('POOLTECH_SMTP_USER') ?: '',
+        'smtp_pass'       => getenv('POOLTECH_SMTP_PASS') ?: '',
+        'from_email'      => getenv('POOLTECH_SMTP_FROM') ?: '',
+        'to_email'        => getenv('POOLTECH_MAIL_TO') ?: '',
+    ];
+}
+
+function smtp_read($fp): array {
+    $lines = '';
+    $code = 0;
+    while (!feof($fp)) {
+        $line = fgets($fp, 515);
+        if ($line === false) {
+            break;
+        }
+        $lines .= $line;
+        if (strlen($line) >= 3) {
+            $code = (int) substr($line, 0, 3);
+        }
+        if (strlen($line) < 4 || substr($line, 3, 1) === ' ') {
+            break;
+        }
+    }
+    return [$code, trim($lines)];
+}
+
+function smtp_expect($fp, array $expected, string $cmd = ''): bool {
+    if ($cmd !== '') {
+        fwrite($fp, $cmd . "\r\n");
+    }
+    [$code] = smtp_read($fp);
+    return in_array($code, $expected, true);
+}
+
+function smtp_send_mail(
+    array $cfg,
+    string $fromEmail,
+    string $toEmail,
+    string $encodedSubject,
+    string $replyTo,
+    string $boundary,
+    string $plainEncodedCrlf,
+    string $htmlEncodedCrlf,
+    string $messageId,
+    string $ehloHost
+): bool {
+    $host = clean_line($cfg['smtp_host'] ?? '', 180);
+    $port = (int)($cfg['smtp_port'] ?? 465);
+    $enc  = strtolower(clean_line($cfg['smtp_encryption'] ?? ($port === 465 ? 'ssl' : 'tls'), 16));
+    $user = clean_line($cfg['smtp_user'] ?? '', 180);
+    $pass = (string)($cfg['smtp_pass'] ?? '');
+
+    if ($host === '' || $port <= 0 || $user === '' || $pass === '') {
+        return false;
+    }
+
+    $remote = ($enc === 'ssl' ? 'ssl://' : 'tcp://') . $host . ':' . $port;
+    $ctx = stream_context_create([
+        'ssl' => [
+            'verify_peer'      => true,
+            'verify_peer_name' => true,
+        ],
+    ]);
+
+    $fp = @stream_socket_client($remote, $errno, $errstr, 15, STREAM_CLIENT_CONNECT, $ctx);
+    if (!$fp) {
+        return false;
+    }
+    stream_set_timeout($fp, 15);
+
+    $ok = false;
+    do {
+        if (!smtp_expect($fp, [220])) break;
+        if (!smtp_expect($fp, [250], "EHLO {$ehloHost}")) break;
+
+        if ($enc === 'tls') {
+            if (!smtp_expect($fp, [220], 'STARTTLS')) break;
+            $crypto = defined('STREAM_CRYPTO_METHOD_TLSv1_3_CLIENT')
+                ? (STREAM_CRYPTO_METHOD_TLSv1_2_CLIENT | STREAM_CRYPTO_METHOD_TLSv1_3_CLIENT)
+                : STREAM_CRYPTO_METHOD_TLSv1_2_CLIENT;
+            if (!@stream_socket_enable_crypto($fp, true, $crypto)) break;
+            if (!smtp_expect($fp, [250], "EHLO {$ehloHost}")) break;
+        }
+
+        if (!smtp_expect($fp, [334], 'AUTH LOGIN')) break;
+        if (!smtp_expect($fp, [334], base64_encode($user))) break;
+        if (!smtp_expect($fp, [235], base64_encode($pass))) break;
+
+        if (!smtp_expect($fp, [250], "MAIL FROM:<{$fromEmail}>")) break;
+        if (!smtp_expect($fp, [250, 251], "RCPT TO:<{$toEmail}>")) break;
+        if (!smtp_expect($fp, [354], 'DATA')) break;
+
+        $smtpHeaders = [
+            'Date: ' . gmdate('r'),
+            "From: PoolTech Website <{$fromEmail}>",
+            "To: PoolTech Admin <{$toEmail}>",
+            "Subject: {$encodedSubject}",
+            "Message-ID: {$messageId}",
+            'MIME-Version: 1.0',
+            "Content-Type: multipart/alternative; boundary=\"{$boundary}\"",
+        ];
+        if ($replyTo !== '') {
+            $smtpHeaders[] = "Reply-To: {$replyTo}";
+        }
+
+        $bodyCrlf = "--{$boundary}\r\n"
+            . "Content-Type: text/plain; charset=UTF-8\r\n"
+            . "Content-Transfer-Encoding: base64\r\n\r\n"
+            . $plainEncodedCrlf . "\r\n"
+            . "--{$boundary}\r\n"
+            . "Content-Type: text/html; charset=UTF-8\r\n"
+            . "Content-Transfer-Encoding: base64\r\n\r\n"
+            . $htmlEncodedCrlf . "\r\n"
+            . "--{$boundary}--\r\n";
+
+        $fullData = implode("\r\n", $smtpHeaders) . "\r\n\r\n" . $bodyCrlf;
+        $stuffed  = preg_replace('/^\./m', '..', $fullData) ?? $fullData;
+
+        fwrite($fp, $stuffed . "\r\n.\r\n");
+        [$dataCode] = smtp_read($fp);
+        if ($dataCode !== 250) break;
+
+        fwrite($fp, "QUIT\r\n");
+        $ok = true;
+    } while (false);
+
+    fclose($fp);
+    return $ok;
+}
+
 try {
     $formType = clean_line($data['formType'] ?? 'Website Inquiry', 80);
     $refId    = clean_line($data['refId'] ?? ('PT-' . gmdate('Ymd') . '-' . safe_random_digits()), 40);
@@ -91,13 +238,12 @@ try {
         }
     }
 
-    if (!function_exists('mail')) {
-        http_response_code(502);
-        echo json_encode(['ok' => false, 'error' => 'PHP mail() is disabled on host']);
-        exit;
+    $cfg = load_mail_config();
+    $recipient = clean_line($cfg['to_email'] ?? '', 160);
+    if ($recipient === '' || !filter_var($recipient, FILTER_VALIDATE_EMAIL)) {
+        $recipient = 'dhanarajsmailbox@gmail.com';
     }
 
-    $recipient = 'dhanarajsmailbox@gmail.com';
     $rawSubject = "PoolTech {$formType}: {$service} ({$region}) [{$refId}]";
     $encodedSubject = '=?UTF-8?B?' . base64_encode($rawSubject) . '?=';
     $submittedUtc = gmdate('d M Y, H:i') . ' UTC';
@@ -150,9 +296,16 @@ try {
     }
     $logoUrl = "{$scheme}://{$rawHost}{$scriptDir}/assets/pooltech/logo_horizontal_dark.png";
 
-    $fromEmail = (stripos($rootHost, 'pooltechoman.com') !== false)
+    $defaultFrom = (stripos($rootHost, 'pooltechoman.com') !== false)
         ? 'service@pooltechoman.com'
         : "noreply@{$rootHost}";
+    $configuredFrom = clean_line($cfg['from_email'] ?? '', 160);
+    if ($configuredFrom === '' && !empty($cfg['smtp_user']) && filter_var($cfg['smtp_user'], FILTER_VALIDATE_EMAIL)) {
+        $configuredFrom = clean_line($cfg['smtp_user'], 160);
+    }
+    $fromEmail = ($configuredFrom !== '' && filter_var($configuredFrom, FILTER_VALIDATE_EMAIL))
+        ? $configuredFrom
+        : $defaultFrom;
 
     // Safe link targets
     $telClean = preg_replace('/[^0-9+]/', '', $phone) ?? '';
@@ -309,6 +462,37 @@ try {
 
     $boundary = 'pt_' . safe_random_hex(12);
     $messageId = '<' . safe_random_hex(8) . '@' . $rootHost . '>';
+
+    // 1. Prefer authenticated SMTP when configured (works even when PHP mail() is disabled)
+    if (!empty($cfg['smtp_host']) && !empty($cfg['smtp_user']) && !empty($cfg['smtp_pass'])) {
+        $plainCrlf = chunk_split(base64_encode($plainBody), 76, "\r\n");
+        $htmlCrlf  = chunk_split(base64_encode($htmlBody), 76, "\r\n");
+
+        $smtpSent = smtp_send_mail(
+            $cfg,
+            $fromEmail,
+            $recipient,
+            $encodedSubject,
+            $email,
+            $boundary,
+            $plainCrlf,
+            $htmlCrlf,
+            $messageId,
+            $rootHost
+        );
+
+        if ($smtpSent) {
+            echo json_encode(['ok' => true, 'channel' => 'smtp', 'refId' => $refId]);
+            exit;
+        }
+    }
+
+    // 2. Fallback to native PHP mail() if enabled on the host
+    if (!function_exists('mail')) {
+        http_response_code(502);
+        echo json_encode(['ok' => false, 'error' => 'PHP mail() is disabled on host; configure SMTP in pooltech-mail-config.php']);
+        exit;
+    }
 
     $headers = [
         'MIME-Version: 1.0',
