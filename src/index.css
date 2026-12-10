@@ -112,6 +112,30 @@
   will-change: transform;
 }
 
+.animate-card-wave-1 {
+  animation: waveFlow 14s linear infinite;
+  animation-play-state: paused;
+  will-change: transform;
+}
+
+.animate-card-wave-2 {
+  animation: waveFlowReverse 18s linear infinite;
+  animation-play-state: paused;
+  will-change: transform;
+}
+
+.animate-card-wave-3 {
+  animation: waveFlow 10s linear infinite;
+  animation-play-state: paused;
+  will-change: transform;
+}
+
+.wave-hover-card:hover .animate-card-wave-1,
+.wave-hover-card:hover .animate-card-wave-2,
+.wave-hover-card:hover .animate-card-wave-3 {
+  animation-play-state: running;
+}
+
 @media (prefers-reduced-motion: reduce) {
   html {
     scroll-behavior: auto;
@@ -119,7 +143,10 @@
 
   .animate-wave-slow,
   .animate-wave-reverse,
-  .animate-wave-swell {
+  .animate-wave-swell,
+  .animate-card-wave-1,
+  .animate-card-wave-2,
+  .animate-card-wave-3 {
     animation: none;
   }
 }

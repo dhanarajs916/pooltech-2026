@@ -76,18 +76,22 @@ export default function GalleryPage({
 
   useEffect(() => {
     let cancelled = false;
-    fetch('/gallery/gallery.json', { cache: 'no-cache' })
+    fetch('./gallery/gallery.json', { cache: 'no-cache' })
       .then((res) => {
         if (!res.ok) throw new Error('Unable to load gallery manifest');
         return res.json() as Promise<GalleryManifest>;
       })
       .then((data) => {
         if (cancelled || !Array.isArray(data.items) || data.items.length === 0) return;
-        setItems(data.items);
+        const normalized = data.items.map((item) => ({
+          ...item,
+          image: item.image.startsWith('/') ? `.${item.image}` : item.image,
+        }));
+        setItems(normalized);
         if (Array.isArray(data.categories) && data.categories.length > 0) {
           setCategories(data.categories);
         } else {
-          const derived = Array.from(new Set(data.items.map((item) => item.category)));
+          const derived = Array.from(new Set(normalized.map((item) => item.category)));
           setCategories(derived);
         }
       })

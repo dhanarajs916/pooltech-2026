@@ -172,19 +172,76 @@ export default function ServicesSection({
 
               {/* Right Column: Overlapping Wave Graphic + Cards 2 & 4 */}
               <div className="grid grid-cols-1 gap-4">
-                {/* Wave Card overlapping top-right of Card 1 */}
-                <div
-                  aria-hidden="true"
-                  className="sm:-ml-10 relative z-20 rounded-2xl p-[1.2px] bg-gradient-to-br from-[#38A9F0]/80 via-[#8FD3FA]/35 to-white/30 shadow-sm"
-                >
-                  <div className="rounded-[15px] bg-white/90 overflow-hidden h-24 sm:h-28 flex items-end">
-                    <img
-                      src="./assets/aistudio/whatweoffer-wave_7c57b8cf.webp"
-                      alt=""
-                      referrerPolicy="no-referrer"
-                      className="w-full h-full object-cover object-bottom"
-                    />
-                  </div>
+                {/* Interactive Brand Wave Card overlapping top-right of Card 1 */}
+                <div className="wave-hover-card group sm:-ml-10 relative z-20 rounded-2xl p-[1.2px] bg-gradient-to-br from-[#38A9F0]/75 via-[#8FD3FA]/35 to-white/30 hover:from-[#007DF2] hover:via-[#38A9F0] hover:to-[#BAE6FD] transition-colors duration-200">
+                  <button
+                    type="button"
+                    onClick={onExploreServices}
+                    aria-label="Explore all PoolTech services: Design, Build, Maintain since December 2010"
+                    className="relative w-full flex flex-col justify-start text-left rounded-[15px] bg-white/92 backdrop-blur-sm overflow-hidden h-28 sm:h-[124px] px-4 pt-4.5 cursor-pointer focus-visible:outline-2 focus-visible:outline-[#008CE6]"
+                  >
+                    {/* Purposeful Trust Stat anchored at top */}
+                    <div className="relative z-10 w-full">
+                      <p className="text-[10px] font-bold uppercase tracking-[0.14em] text-[#008CE6] leading-tight">
+                        Est. Dec 2010 &bull; Oman &amp; India
+                      </p>
+                      <p className="mt-0.5 font-display text-sm sm:text-[15px] font-bold text-[#04284D] leading-tight">
+                        Design &bull; Build &bull; Maintain
+                      </p>
+                    </div>
+
+                    {/* Hover-Animated Multi-Layer Waves anchored cleanly below text */}
+                    <div
+                      aria-hidden="true"
+                      className="absolute inset-0 pointer-events-none translate-y-1 group-hover:translate-y-0 transition-transform duration-500 ease-out"
+                    >
+                      <svg
+                        viewBox="0 0 2880 120"
+                        fill="none"
+                        xmlns="http://www.w3.org/2000/svg"
+                        preserveAspectRatio="none"
+                        className="absolute inset-0 w-[200%] h-full animate-card-wave-2"
+                      >
+                        <path
+                          d="M0 80 C120 62, 240 62, 360 80 S600 98, 720 80 S960 62, 1080 80 S1320 98, 1440 80 S1680 62, 1800 80 S2040 98, 2160 80 S2400 62, 2520 80 S2760 98, 2880 80 V120 H0 Z"
+                          fill="#7F96DB"
+                          fillOpacity="0.52"
+                        />
+                      </svg>
+                      <svg
+                        viewBox="0 0 2880 120"
+                        fill="none"
+                        xmlns="http://www.w3.org/2000/svg"
+                        preserveAspectRatio="none"
+                        className="absolute inset-0 w-[200%] h-full animate-card-wave-1"
+                      >
+                        <path
+                          d="M0 86 C180 66, 540 66, 720 86 S1260 106, 1440 86 S1980 66, 2160 86 S2700 106, 2880 86 V120 H0 Z"
+                          fill="#2E7DE8"
+                          fillOpacity="0.58"
+                        />
+                      </svg>
+                      <svg
+                        viewBox="0 0 2880 120"
+                        fill="none"
+                        xmlns="http://www.w3.org/2000/svg"
+                        preserveAspectRatio="none"
+                        className="absolute inset-0 w-[200%] h-full animate-card-wave-3"
+                      >
+                        <path
+                          d="M0 92 C60 76, 180 76, 240 92 S420 108, 480 92 S660 76, 720 92 S900 108, 960 92 S1140 76, 1200 92 S1380 108, 1440 92 S1620 76, 1680 92 S1860 108, 1920 92 S2100 76, 2160 92 S2340 108, 2400 92 S2580 76, 2640 92 S2820 108, 2880 92 V120 H0 Z"
+                          fill="#42B8F0"
+                          fillOpacity="0.68"
+                        />
+                        <path
+                          d="M0 92 C60 76, 180 76, 240 92 S420 108, 480 92 S660 76, 720 92 S900 108, 960 92 S1140 76, 1200 92 S1380 108, 1440 92 S1620 76, 1680 92 S1860 108, 1920 92 S2100 76, 2160 92 S2340 108, 2400 92 S2580 76, 2640 92 S2820 108, 2880 92"
+                          stroke="#7DD3FC"
+                          strokeOpacity="0.9"
+                          strokeWidth="2.5"
+                        />
+                      </svg>
+                    </div>
+                  </button>
                 </div>
 
                 {[SERVICE_PILLARS[1], SERVICE_PILLARS[3]].map((pillar) => {
