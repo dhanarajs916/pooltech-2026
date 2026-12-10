@@ -1,9 +1,7 @@
 <?php
-declare(strict_types=1);
-
 header('Content-Type: application/json; charset=UTF-8');
 
-if ($_SERVER['REQUEST_METHOD'] !== 'POST') {
+if (($_SERVER['REQUEST_METHOD'] ?? '') !== 'POST') {
     http_response_code(405);
     echo json_encode(['ok' => false, 'error' => 'Method not allowed']);
     exit;
@@ -23,141 +21,180 @@ if (!empty($data['website'])) {
     exit;
 }
 
-function clean_line(?string $val, int $maxLen = 200): string {
-    $str = trim((string)($val ?? ''));
-    $str = preg_replace('/[\r\n\0]+/', ' ', $str) ?? '';
-    return mb_substr($str, 0, $maxLen);
+function safe_substr(string $str, int $maxLen): string {
+    if (function_exists('mb_substr')) {
+        return mb_substr($str, 0, $maxLen, 'UTF-8');
+    }
+    return substr($str, 0, $maxLen);
 }
 
-function clean_multiline(?string $val, int $maxLen = 3000): string {
+function safe_random_digits(): string {
+    if (function_exists('random_int')) {
+        return (string) random_int(1000, 9999);
+    }
+    return (string) mt_rand(1000, 9999);
+}
+
+function safe_random_hex(int $bytes): string {
+    if (function_exists('random_bytes')) {
+        return bin2hex(random_bytes($bytes));
+    }
+    return str_replace('.', '', uniqid('', true));
+}
+
+function clean_line($val, int $maxLen = 200): string {
+    $str = trim((string)($val ?? ''));
+    $str = preg_replace('/[\r\n\0]+/', ' ', $str);
+    if ($str === null) {
+        $str = '';
+    }
+    return safe_substr($str, $maxLen);
+}
+
+function clean_multiline($val, int $maxLen = 3000): string {
     $str = trim((string)($val ?? ''));
     $str = str_replace("\0", '', $str);
-    return mb_substr($str, 0, $maxLen);
+    return safe_substr($str, $maxLen);
 }
 
 function esc(string $val): string {
     return htmlspecialchars($val, ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8');
 }
 
-$formType = clean_line($data['formType'] ?? 'Website Inquiry', 80);
-$refId    = clean_line($data['refId'] ?? ('PT-' . gmdate('Ymd') . '-' . random_int(1000, 9999)), 40);
-$name     = clean_line($data['name'] ?? '', 120);
-$phone    = clean_line($data['phone'] ?? '', 40);
-$email    = clean_line($data['email'] ?? '', 160);
-$company  = clean_line($data['company'] ?? '', 140);
-$region   = clean_line($data['region'] ?? 'Oman', 40);
-$service  = clean_line($data['service'] ?? 'General Consultation', 160);
-$siteNote = clean_line($data['siteNote'] ?? '', 250);
-$message  = clean_multiline($data['message'] ?? '', 3000);
+try {
+    $formType = clean_line($data['formType'] ?? 'Website Inquiry', 80);
+    $refId    = clean_line($data['refId'] ?? ('PT-' . gmdate('Ymd') . '-' . safe_random_digits()), 40);
+    $name     = clean_line($data['name'] ?? '', 120);
+    $phone    = clean_line($data['phone'] ?? '', 40);
+    $email    = clean_line($data['email'] ?? '', 160);
+    $company  = clean_line($data['company'] ?? '', 140);
+    $region   = clean_line($data['region'] ?? 'Oman', 40);
+    $service  = clean_line($data['service'] ?? 'General Consultation', 160);
+    $siteNote = clean_line($data['siteNote'] ?? '', 250);
+    $message  = clean_multiline($data['message'] ?? '', 3000);
 
-if ($name === '' || mb_strlen(preg_replace('/\D+/', '', $phone) ?? '') < 7) {
-    http_response_code(422);
-    echo json_encode(['ok' => false, 'error' => 'Valid name and phone number are required.']);
-    exit;
-}
+    $phoneDigits = preg_replace('/\D+/', '', $phone) ?? '';
+    if ($name === '' || strlen($phoneDigits) < 7) {
+        http_response_code(422);
+        echo json_encode(['ok' => false, 'error' => 'Valid name and phone number are required.']);
+        exit;
+    }
 
-if ($email !== '' && !filter_var($email, FILTER_VALIDATE_EMAIL)) {
-    http_response_code(422);
-    echo json_encode(['ok' => false, 'error' => 'Invalid email address format.']);
-    exit;
-}
+    if ($email !== '') {
+        $emailValid = function_exists('filter_var')
+            ? (filter_var($email, FILTER_VALIDATE_EMAIL) !== false)
+            : (preg_match('/^[^\s@]+@[^\s@]+\.[^\s@]+$/', $email) === 1);
+        if (!$emailValid) {
+            http_response_code(422);
+            echo json_encode(['ok' => false, 'error' => 'Invalid email address format.']);
+            exit;
+        }
+    }
 
-$recipient = 'dhanarajsmailbox@gmail.com';
-$rawSubject = "PoolTech {$formType}: {$service} ({$region}) [{$refId}]";
-$encodedSubject = '=?UTF-8?B?' . base64_encode($rawSubject) . '?=';
-$submittedUtc = gmdate('d M Y, H:i') . ' UTC';
+    if (!function_exists('mail')) {
+        http_response_code(502);
+        echo json_encode(['ok' => false, 'error' => 'PHP mail() is disabled on host']);
+        exit;
+    }
 
-// Build plain-text fallback
-$textLines = [
-    'POOLTECH INTERNATIONAL — NEW ENQUIRY',
-    '====================================================',
-    "Reference ID:     {$refId}",
-    "Submitted:        {$submittedUtc}",
-    "Source Form:      {$formType}",
-    "Preferred Region: {$region}",
-    "Service Topic:    {$service}",
-    "Name:             {$name}",
-    "Phone / WhatsApp: {$phone}",
-];
+    $recipient = 'dhanarajsmailbox@gmail.com';
+    $rawSubject = "PoolTech {$formType}: {$service} ({$region}) [{$refId}]";
+    $encodedSubject = '=?UTF-8?B?' . base64_encode($rawSubject) . '?=';
+    $submittedUtc = gmdate('d M Y, H:i') . ' UTC';
 
-if ($email !== '') {
-    $textLines[] = "Email:            {$email}";
-}
-if ($company !== '') {
-    $textLines[] = "Company:          {$company}";
-}
-if ($siteNote !== '') {
-    $textLines[] = "City & Time Note: {$siteNote}";
-}
-if ($message !== '') {
+    // Plain-text fallback
+    $textLines = [
+        'POOLTECH INTERNATIONAL — NEW ENQUIRY',
+        '====================================================',
+        "Reference ID:     {$refId}",
+        "Submitted:        {$submittedUtc}",
+        "Source Form:      {$formType}",
+        "Preferred Region: {$region}",
+        "Service Topic:    {$service}",
+        "Name:             {$name}",
+        "Phone / WhatsApp: {$phone}",
+    ];
+
+    if ($email !== '') {
+        $textLines[] = "Email:            {$email}";
+    }
+    if ($company !== '') {
+        $textLines[] = "Company:          {$company}";
+    }
+    if ($siteNote !== '') {
+        $textLines[] = "City & Time Note: {$siteNote}";
+    }
+    if ($message !== '') {
+        $textLines[] = '';
+        $textLines[] = 'Project Details / Message:';
+        $textLines[] = $message;
+    }
     $textLines[] = '';
-    $textLines[] = 'Project Details / Message:';
-    $textLines[] = $message;
-}
-$textLines[] = '';
-$textLines[] = 'Oman HQ: +968 9764 3424 | India Office: +91 977 816 4809';
-$plainBody = implode("\n", $textLines);
+    $textLines[] = 'Oman HQ: +968 9764 3424 | India Office: +91 977 816 4809';
+    $plainBody = implode("\n", $textLines);
 
-// Sanitize host and path for email logo asset URL & sender domain
-$rawHost = preg_replace('/[^a-zA-Z0-9.-]/', '', (string)($_SERVER['HTTP_HOST'] ?? 'pooltechoman.com'));
-if ($rawHost === '' || strpos($rawHost, '.') === false) {
-    $rawHost = 'pooltechoman.com';
-}
-$rootHost = preg_replace('/^www\./i', '', $rawHost) ?: 'pooltechoman.com';
+    // Sanitize host and path for email logo asset URL & sender domain
+    $rawHost = preg_replace('/[^a-zA-Z0-9.-]/', '', (string)($_SERVER['HTTP_HOST'] ?? 'pooltechoman.com')) ?? 'pooltechoman.com';
+    if ($rawHost === '' || strpos($rawHost, '.') === false) {
+        $rawHost = 'pooltechoman.com';
+    }
+    $rootHost = preg_replace('/^www\./i', '', $rawHost) ?: 'pooltechoman.com';
 
-$isHttps = (!empty($_SERVER['HTTPS']) && $_SERVER['HTTPS'] !== 'off')
-    || (($_SERVER['HTTP_X_FORWARDED_PROTO'] ?? '') === 'https')
-    || (($_SERVER['SERVER_PORT'] ?? '') === '443');
-$scheme = $isHttps ? 'https' : 'http';
-$scriptDir = rtrim(str_replace('\\', '/', dirname($_SERVER['SCRIPT_NAME'] ?? '')), '/');
-$logoUrl = "{$scheme}://{$rawHost}{$scriptDir}/assets/pooltech/logo_horizontal_dark.png";
+    $isHttps = (!empty($_SERVER['HTTPS']) && $_SERVER['HTTPS'] !== 'off')
+        || (($_SERVER['HTTP_X_FORWARDED_PROTO'] ?? '') === 'https')
+        || (($_SERVER['SERVER_PORT'] ?? '') === '443');
+    $scheme = $isHttps ? 'https' : 'http';
+    $scriptDir = rtrim(str_replace('\\', '/', dirname($_SERVER['SCRIPT_NAME'] ?? '')), '/');
+    if ($scriptDir === '/') {
+        $scriptDir = '';
+    }
+    $logoUrl = "{$scheme}://{$rawHost}{$scriptDir}/assets/pooltech/logo_horizontal_dark.png";
 
-// Use existing PoolTech mailbox when hosted on pooltechoman.com so cPanel Exim sender verification passes
-$fromEmail = (stripos($rootHost, 'pooltechoman.com') !== false)
-    ? 'service@pooltechoman.com'
-    : "noreply@{$rootHost}";
+    $fromEmail = (stripos($rootHost, 'pooltechoman.com') !== false)
+        ? 'service@pooltechoman.com'
+        : "noreply@{$rootHost}";
 
-// Safe link targets
-$telClean = preg_replace('/[^0-9+]/', '', $phone) ?? '';
-$waDigits = preg_replace('/[^0-9]/', '', $phone) ?? '';
-$telHref = $telClean !== '' ? "tel:{$telClean}" : '#';
-$waHref = strlen($waDigits) >= 7 ? "https://wa.me/{$waDigits}" : '#';
+    // Safe link targets
+    $telClean = preg_replace('/[^0-9+]/', '', $phone) ?? '';
+    $waDigits = preg_replace('/[^0-9]/', '', $phone) ?? '';
+    $telHref = $telClean !== '' ? "tel:{$telClean}" : '#';
+    $waHref = strlen($waDigits) >= 7 ? "https://wa.me/{$waDigits}" : '#';
 
-$regionLabel = strcasecmp($region, 'India') === 0
-    ? 'India (Kerala & Nationwide)'
-    : 'Oman (Muscat & Nationwide)';
+    $regionLabel = strcasecmp($region, 'India') === 0
+        ? 'India (Kerala & Nationwide)'
+        : 'Oman (Muscat & Nationwide)';
 
-$detailRows = [
-    ['Client Name', '<strong style="color:#0F172A;">' . esc($name) . '</strong>'],
-    ['Phone / WhatsApp', '<a href="' . esc($telHref) . '" style="color:#005A9C;font-weight:600;text-decoration:none;">' . esc($phone) . '</a>'],
-];
+    $detailRows = [
+        ['Client Name', '<strong style="color:#0F172A;">' . esc($name) . '</strong>'],
+        ['Phone / WhatsApp', '<a href="' . esc($telHref) . '" style="color:#005A9C;font-weight:600;text-decoration:none;">' . esc($phone) . '</a>'],
+    ];
 
-if ($email !== '') {
-    $detailRows[] = ['Email Address', '<a href="mailto:' . esc($email) . '" style="color:#005A9C;font-weight:600;text-decoration:none;">' . esc($email) . '</a>'];
-}
-if ($company !== '') {
-    $detailRows[] = ['Company / Organization', esc($company)];
-}
-$detailRows[] = ['Preferred Office', esc($regionLabel)];
-if ($siteNote !== '') {
-    $detailRows[] = ['City &amp; Preferred Time', esc($siteNote)];
-}
-$detailRows[] = ['Enquiry Channel', esc($formType)];
+    if ($email !== '') {
+        $detailRows[] = ['Email Address', '<a href="mailto:' . esc($email) . '" style="color:#005A9C;font-weight:600;text-decoration:none;">' . esc($email) . '</a>'];
+    }
+    if ($company !== '') {
+        $detailRows[] = ['Company / Organization', esc($company)];
+    }
+    $detailRows[] = ['Preferred Office', esc($regionLabel)];
+    if ($siteNote !== '') {
+        $detailRows[] = ['City &amp; Preferred Time', esc($siteNote)];
+    }
+    $detailRows[] = ['Enquiry Channel', esc($formType)];
 
-$rowsMarkup = '';
-foreach ($detailRows as $idx => $row) {
-    $bg = ($idx % 2 === 0) ? '#F8FBFF' : '#FFFFFF';
-    $rowsMarkup .= '
+    $rowsMarkup = '';
+    foreach ($detailRows as $idx => $row) {
+        $bg = ($idx % 2 === 0) ? '#F8FBFF' : '#FFFFFF';
+        $rowsMarkup .= '
       <tr>
         <td style="width:38%;padding:12px 16px;font-size:13px;line-height:1.45;color:#475569;font-weight:600;background-color:' . $bg . ';border-bottom:1px solid #E2F1FC;vertical-align:top;">' . $row[0] . '</td>
         <td style="width:62%;padding:12px 16px;font-size:14px;line-height:1.45;color:#0F172A;background-color:' . $bg . ';border-bottom:1px solid #E2F1FC;vertical-align:top;">' . $row[1] . '</td>
       </tr>';
-}
+    }
 
-$messageSection = '';
-if ($message !== '') {
-    $messageHtml = nl2br(esc($message), false);
-    $messageSection = '
+    $messageSection = '';
+    if ($message !== '') {
+        $messageHtml = nl2br(esc($message), false);
+        $messageSection = '
       <tr>
         <td style="padding:0 28px 24px 28px;">
           <table role="presentation" width="100%" cellspacing="0" cellpadding="0" border="0" style="background-color:#F8FBFF;border:1px solid #CFE8FA;border-radius:12px;">
@@ -170,19 +207,19 @@ if ($message !== '') {
           </table>
         </td>
       </tr>';
-}
+    }
 
-$replyBtnHtml = '';
-if ($email !== '') {
-    $replySubject = rawurlencode("Re: PoolTech {$service} ({$refId})");
-    $replyBtnHtml = '
+    $replyBtnHtml = '';
+    if ($email !== '') {
+        $replySubject = rawurlencode("Re: PoolTech {$service} ({$refId})");
+        $replyBtnHtml = '
       <td style="padding:4px 6px;">
         <a href="mailto:' . esc($email) . '?subject=' . esc($replySubject) . '" style="display:inline-block;padding:11px 18px;background-color:#04284D;color:#FFFFFF;font-size:13px;font-weight:600;text-decoration:none;border-radius:8px;">Reply via Email</a>
       </td>';
-}
+    }
 
-$year = gmdate('Y');
-$htmlBody = '<!doctype html>
+    $year = gmdate('Y');
+    $htmlBody = '<!doctype html>
 <html lang="en">
 <head>
   <meta charset="UTF-8" />
@@ -270,46 +307,48 @@ $htmlBody = '<!doctype html>
 </body>
 </html>';
 
-// Use LF (\n) for Linux sendmail/Exim compatibility and Base64 transfer encoding
-// to prevent double-CRLF MIME corruption and RFC 5322 line-length rejections.
-$boundary = 'pt_' . bin2hex(random_bytes(12));
-$messageId = '<' . bin2hex(random_bytes(8)) . '@' . $rootHost . '>';
+    $boundary = 'pt_' . safe_random_hex(12);
+    $messageId = '<' . safe_random_hex(8) . '@' . $rootHost . '>';
 
-$headers = [
-    'MIME-Version: 1.0',
-    "Content-Type: multipart/alternative; boundary=\"{$boundary}\"",
-    "From: PoolTech Website <{$fromEmail}>",
-    "Message-ID: {$messageId}",
-];
+    $headers = [
+        'MIME-Version: 1.0',
+        "Content-Type: multipart/alternative; boundary=\"{$boundary}\"",
+        "From: PoolTech Website <{$fromEmail}>",
+        "Message-ID: {$messageId}",
+    ];
 
-if ($email !== '') {
-    $headers[] = "Reply-To: {$email}";
+    if ($email !== '') {
+        $headers[] = "Reply-To: {$email}";
+    }
+
+    $plainEncoded = chunk_split(base64_encode($plainBody), 76, "\n");
+    $htmlEncoded  = chunk_split(base64_encode($htmlBody), 76, "\n");
+
+    $multipartBody = "--{$boundary}\n"
+        . "Content-Type: text/plain; charset=UTF-8\n"
+        . "Content-Transfer-Encoding: base64\n\n"
+        . $plainEncoded . "\n"
+        . "--{$boundary}\n"
+        . "Content-Type: text/html; charset=UTF-8\n"
+        . "Content-Transfer-Encoding: base64\n\n"
+        . $htmlEncoded . "\n"
+        . "--{$boundary}--\n";
+
+    $headerStr = implode("\n", $headers);
+    $sent = @mail($recipient, $encodedSubject, $multipartBody, $headerStr, "-f{$fromEmail}");
+
+    if (!$sent) {
+        $sent = @mail($recipient, $encodedSubject, $multipartBody, $headerStr);
+    }
+
+    if (!$sent) {
+        http_response_code(502);
+        echo json_encode(['ok' => false, 'error' => 'Mail relay unavailable on host']);
+        exit;
+    }
+
+    echo json_encode(['ok' => true, 'channel' => 'php', 'refId' => $refId]);
+} catch (\Throwable $e) {
+    http_response_code(500);
+    echo json_encode(['ok' => false, 'error' => 'Server mailer error']);
 }
-
-$plainEncoded = chunk_split(base64_encode($plainBody), 76, "\n");
-$htmlEncoded  = chunk_split(base64_encode($htmlBody), 76, "\n");
-
-$multipartBody = "--{$boundary}\n"
-    . "Content-Type: text/plain; charset=UTF-8\n"
-    . "Content-Transfer-Encoding: base64\n\n"
-    . $plainEncoded . "\n"
-    . "--{$boundary}\n"
-    . "Content-Type: text/html; charset=UTF-8\n"
-    . "Content-Transfer-Encoding: base64\n\n"
-    . $htmlEncoded . "\n"
-    . "--{$boundary}--\n";
-
-$headerStr = implode("\n", $headers);
-$sent = @mail($recipient, $encodedSubject, $multipartBody, $headerStr, "-f{$fromEmail}");
-
-if (!$sent) {
-    $sent = @mail($recipient, $encodedSubject, $multipartBody, $headerStr);
-}
-
-if (!$sent) {
-    http_response_code(502);
-    echo json_encode(['ok' => false, 'error' => 'Mail relay unavailable on host']);
-    exit;
-}
-
-echo json_encode(['ok' => true, 'channel' => 'php', 'refId' => $refId]);
