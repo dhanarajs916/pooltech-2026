@@ -187,7 +187,7 @@ export default function Navbar({ activeSection, onNavigate }: NavbarProps) {
                 className="absolute left-0 top-0 w-8 h-8 rounded-full overflow-hidden cursor-pointer focus-visible:outline-2 focus-visible:outline-sky-400"
               >
                 <img
-                  src="/assets/aistudio/flag_1_6ce00f70.webp"
+                  src="./assets/aistudio/flag_1_6ce00f70.webp"
                   alt="India"
                   referrerPolicy="no-referrer"
                   className="w-full h-full object-cover"
@@ -215,7 +215,7 @@ export default function Navbar({ activeSection, onNavigate }: NavbarProps) {
                 className="absolute left-0 top-0 w-8 h-8 rounded-full overflow-hidden cursor-pointer focus-visible:outline-2 focus-visible:outline-sky-400"
               >
                 <img
-                  src="/assets/aistudio/oman_1_b6f21816.webp"
+                  src="./assets/aistudio/oman_1_b6f21816.webp"
                   alt="Oman"
                   referrerPolicy="no-referrer"
                   className="w-full h-full object-cover"
@@ -336,7 +336,7 @@ export default function Navbar({ activeSection, onNavigate }: NavbarProps) {
                   className="absolute left-0 top-0 w-7 h-7 rounded-full overflow-hidden cursor-pointer"
                 >
                   <img
-                    src="/assets/aistudio/flag_1_6ce00f70.webp"
+                    src="./assets/aistudio/flag_1_6ce00f70.webp"
                     alt="India"
                     referrerPolicy="no-referrer"
                     className="w-full h-full object-cover"
@@ -357,7 +357,7 @@ export default function Navbar({ activeSection, onNavigate }: NavbarProps) {
                   className="absolute left-0 top-0 w-7 h-7 rounded-full overflow-hidden cursor-pointer"
                 >
                   <img
-                    src="/assets/aistudio/oman_1_b6f21816.webp"
+                    src="./assets/aistudio/oman_1_b6f21816.webp"
                     alt="Oman"
                     referrerPolicy="no-referrer"
                     className="w-full h-full object-cover"

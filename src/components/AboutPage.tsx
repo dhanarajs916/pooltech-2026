@@ -97,7 +97,7 @@ export default function AboutPage({
         className="relative min-h-[430px] sm:min-h-[490px] flex flex-col justify-end pt-28 pb-20 sm:pb-24 overflow-hidden bg-sky-950"
       >
         <img
-          src="/assets/aistudio/IMG-20261208-WA0539_214b3c77.webp"
+          src="./assets/aistudio/IMG-20261208-WA0539_214b3c77.webp"
           alt="Sunset hilltop infinity swimming pool engineered by PoolTech International"
           referrerPolicy="no-referrer"
           className="absolute inset-0 w-full h-full object-cover object-center select-none pointer-events-none"
@@ -206,7 +206,7 @@ export default function AboutPage({
                 <div className="h-full rounded-[15px] bg-white overflow-hidden flex flex-col">
                   <div className="h-56 sm:h-64 overflow-hidden">
                     <img
-                      src="/assets/aistudio/IMG-20261208-WA0543_842e6375.webp"
+                      src="./assets/aistudio/IMG-20261208-WA0543_842e6375.webp"
                       alt="Luxury white villa courtyard swimming pool with date palms and timber decking"
                       referrerPolicy="no-referrer"
                       className="w-full h-full object-cover"
@@ -225,7 +225,7 @@ export default function AboutPage({
                 <div className="h-full rounded-[15px] bg-white overflow-hidden flex flex-col">
                   <div className="h-56 sm:h-64 overflow-hidden">
                     <img
-                      src="/assets/aistudio/IMG-20261208-WA0545_1f8e9a50.webp"
+                      src="./assets/aistudio/IMG-20261208-WA0545_1f8e9a50.webp"
                       alt="Traditional Kerala courtyard swimming pool with terracotta roofs at dusk"
                       referrerPolicy="no-referrer"
                       className="w-full h-full object-cover"
@@ -392,7 +392,7 @@ export default function AboutPage({
                   <div>
                     <div className="flex items-center gap-3">
                       <img
-                        src="/assets/aistudio/oman_1_b6f21816.webp"
+                        src="./assets/aistudio/oman_1_b6f21816.webp"
                         alt="Oman"
                         referrerPolicy="no-referrer"
                         className="w-9 h-9 rounded-full object-cover shrink-0 shadow-sm"
@@ -442,7 +442,7 @@ export default function AboutPage({
                   <div>
                     <div className="flex items-center gap-3">
                       <img
-                        src="/assets/aistudio/flag_1_6ce00f70.webp"
+                        src="./assets/aistudio/flag_1_6ce00f70.webp"
                         alt="India"
                         referrerPolicy="no-referrer"
                         className="w-9 h-9 rounded-full object-cover shrink-0 shadow-sm"

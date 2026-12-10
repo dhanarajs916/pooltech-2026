@@ -13,7 +13,7 @@ export default function Footer({ onNavigate }: FooterProps) {
   return (
     <footer className="relative z-20 -mt-16 sm:-mt-24 bg-transparent text-white pt-28 sm:pt-36 pb-12 overflow-hidden">
       <img
-        src="/assets/aistudio/footerbg_2540d7c3.webp"
+        src="./assets/aistudio/footerbg_2540d7c3.webp"
         alt=""
         aria-hidden="true"
         referrerPolicy="no-referrer"

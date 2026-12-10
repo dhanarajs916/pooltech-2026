@@ -95,28 +95,28 @@ const POOL_TYPES = [
     title: 'Villa & Courtyard Pools',
     description:
       'Private residential swimming pools crafted to blend seamlessly with gardens, sun decks, and living spaces.',
-    image: '/assets/aistudio/IMG-20261208-WA0537_6a4f6347.webp',
+    image: './assets/aistudio/IMG-20261208-WA0537_6a4f6347.webp',
     imageAlt: 'Modern villa swimming pool with living-room access and curved stainless waterfall blade',
   },
   {
     title: 'Hillside & Infinity Pools',
     description:
       'Elevated infinity-edge and rooftop pools engineered for panoramic views, wind-tolerant overflow, and heating.',
-    image: '/assets/aistudio/IMG-20261208-WA0535_831c7ce7.webp',
+    image: './assets/aistudio/IMG-20261208-WA0535_831c7ce7.webp',
     imageAlt: 'Misty forest-edge infinity pool with built-in water-lily planters and stone terrace',
   },
   {
     title: 'Hospitality & Resort Pools',
     description:
       'High-capacity coastal and resort pools designed for continuous guest use and crystal-clear water turnover.',
-    image: '/assets/aistudio/IMG-20261209-WA0235_90d6eb55.webp',
+    image: './assets/aistudio/IMG-20261209-WA0235_90d6eb55.webp',
     imageAlt: 'Beachfront sunset resort swimming pool with dark stone coping and coastal horizon',
   },
   {
     title: 'Indoor, Waterfall & Wellness',
     description:
       'Climate-controlled indoor lap pools, sheer-descent water walls, hydrotherapy spas, saunas, and steam rooms.',
-    image: '/assets/aistudio/IMG-20261208-WA0542_cbb768a4.webp',
+    image: './assets/aistudio/IMG-20261208-WA0542_cbb768a4.webp',
     imageAlt: 'Luxury indoor marble swimming pool with twin recessed waterfall blades and ambient lighting',
   },
 ] as const;
@@ -178,7 +178,7 @@ export default function ServicesPage({
         className="relative min-h-[430px] sm:min-h-[490px] flex flex-col justify-end pt-28 pb-20 sm:pb-24 overflow-hidden bg-sky-950"
       >
         <img
-          src="/assets/aistudio/IMG-20261208-WA0542_cbb768a4.webp"
+          src="./assets/aistudio/IMG-20261208-WA0542_cbb768a4.webp"
           alt="Luxury indoor marble lap pool with twin recessed waterfalls engineered by PoolTech International"
           referrerPolicy="no-referrer"
           className="absolute inset-0 w-full h-full object-cover object-center select-none pointer-events-none"

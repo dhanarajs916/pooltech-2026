@@ -58,7 +58,7 @@ export default function ProjectsSection({
               >
                 {/* Official Subtle Diagonal Texture Overlay */}
                 <img
-                  src="/assets/aistudio/amazing-work-cardbg_5e601ac7.webp"
+                  src="./assets/aistudio/amazing-work-cardbg_5e601ac7.webp"
                   alt=""
                   aria-hidden="true"
                   referrerPolicy="no-referrer"

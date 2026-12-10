@@ -33,28 +33,28 @@ const FALLBACK_GALLERY: GalleryPhotoItem[] = [
     id: 'mountain-edge-infinity',
     title: 'Mountain-Edge Infinity Pool',
     category: 'Infinity & View',
-    image: '/assets/aistudio/IMG-20261208-WA0538_a16cb7ce.webp',
+    image: './assets/aistudio/IMG-20261208-WA0538_a16cb7ce.webp',
     alt: 'Panoramic hilltop infinity swimming pool overlooking green mountain ridges with timber sun deck',
   },
   {
     id: 'sunset-ridge-infinity',
     title: 'Sunset Ridge Infinity Pool',
     category: 'Infinity & View',
-    image: '/assets/aistudio/IMG-20261208-WA0539_214b3c77.webp',
+    image: './assets/aistudio/IMG-20261208-WA0539_214b3c77.webp',
     alt: 'Hilltop infinity pool at sunset with warm perimeter LED strip lighting and stone terrace',
   },
   {
     id: 'indoor-marble-waterfall',
     title: 'Indoor Marble Waterfall Lap Pool',
     category: 'Indoor & Waterfall',
-    image: '/assets/aistudio/IMG-20261208-WA0542_cbb768a4.webp',
+    image: './assets/aistudio/IMG-20261208-WA0542_cbb768a4.webp',
     alt: 'Luxury indoor marble-clad swimming pool with twin recessed waterfall blades and ambient lighting',
   },
   {
     id: 'palm-courtyard-villa',
     title: 'Palm Courtyard Luxury Villa Pool',
     category: 'Villa & Courtyard',
-    image: '/assets/aistudio/IMG-20261208-WA0543_842e6375.webp',
+    image: './assets/aistudio/IMG-20261208-WA0543_842e6375.webp',
     alt: 'White architectural villa swimming pool with turquoise mosaic steps, timber deck, and date palms',
   },
 ];
@@ -147,7 +147,7 @@ export default function GalleryPage({
         className="relative min-h-[410px] sm:min-h-[470px] flex flex-col justify-end pt-28 pb-20 sm:pb-24 overflow-hidden bg-sky-950"
       >
         <img
-          src="/assets/aistudio/IMG-20261208-WA0538_a16cb7ce.webp"
+          src="./assets/aistudio/IMG-20261208-WA0538_a16cb7ce.webp"
           alt="Panoramic mountain-edge infinity pool constructed by PoolTech International"
           referrerPolicy="no-referrer"
           className="absolute inset-0 w-full h-full object-cover object-center select-none pointer-events-none"

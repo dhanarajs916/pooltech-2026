@@ -97,7 +97,7 @@ export default function ContactSection({ onOpenContactPage }: ContactSectionProp
     >
       {/* Official Wavy Sky-Blue Section Backdrop */}
       <img
-        src="/assets/aistudio/contact-bg_f528e599.webp"
+        src="./assets/aistudio/contact-bg_f528e599.webp"
         alt=""
         aria-hidden="true"
         referrerPolicy="no-referrer"
@@ -126,7 +126,7 @@ export default function ContactSection({ onOpenContactPage }: ContactSectionProp
           {/* Left 5 Columns: Process Overview + Bridge to Full Contact Page */}
           <div className="lg:col-span-5 relative p-7 sm:p-9 text-white flex flex-col justify-between overflow-hidden bg-[#0652A3]">
             <img
-              src="/assets/aistudio/contact-sidebg_70e1037d.webp"
+              src="./assets/aistudio/contact-sidebg_70e1037d.webp"
               alt=""
               aria-hidden="true"
               referrerPolicy="no-referrer"
@@ -267,7 +267,7 @@ export default function ContactSection({ onOpenContactPage }: ContactSectionProp
                       }`}
                     >
                       <img
-                        src="/assets/aistudio/oman_1_b6f21816.webp"
+                        src="./assets/aistudio/oman_1_b6f21816.webp"
                         alt=""
                         aria-hidden="true"
                         referrerPolicy="no-referrer"
@@ -290,7 +290,7 @@ export default function ContactSection({ onOpenContactPage }: ContactSectionProp
                       }`}
                     >
                       <img
-                        src="/assets/aistudio/flag_1_6ce00f70.webp"
+                        src="./assets/aistudio/flag_1_6ce00f70.webp"
                         alt=""
                         aria-hidden="true"
                         referrerPolicy="no-referrer"

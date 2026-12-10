@@ -20,7 +20,7 @@ export default function ServicesSection({
     >
       {/* Unified Wave Backdrop Behind Lower Half */}
       <img
-        src="/assets/aistudio/bg_8b50b7e8.webp"
+        src="./assets/aistudio/bg_8b50b7e8.webp"
         alt=""
         aria-hidden="true"
         referrerPolicy="no-referrer"
@@ -179,7 +179,7 @@ export default function ServicesSection({
                 >
                   <div className="rounded-[15px] bg-white/90 overflow-hidden h-24 sm:h-28 flex items-end">
                     <img
-                      src="/assets/aistudio/whatweoffer-wave_7c57b8cf.webp"
+                      src="./assets/aistudio/whatweoffer-wave_7c57b8cf.webp"
                       alt=""
                       referrerPolicy="no-referrer"
                       className="w-full h-full object-cover object-bottom"
