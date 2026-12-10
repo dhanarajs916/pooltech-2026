@@ -141,13 +141,23 @@
     rotateX(var(--aqua-rx, 0deg)) rotateY(var(--aqua-ry, 0deg));
   transition: transform 280ms cubic-bezier(0.22, 1, 0.36, 1),
     box-shadow 220ms cubic-bezier(0.22, 1, 0.36, 1);
-  transform-style: preserve-3d;
   will-change: transform;
 }
 
 .aqua-tilt-card:hover {
   transition: transform 95ms ease-out,
     box-shadow 220ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.aqua-surface-shimmer {
+  background: radial-gradient(
+    230px circle at var(--aqua-x, 50%) var(--aqua-y, 50%),
+    rgba(56, 169, 240, 0.14),
+    rgba(19, 160, 220, 0.05) 46%,
+    transparent 76%
+  );
+  opacity: var(--aqua-active, 0);
+  transition: opacity 200ms ease;
 }
 
 @media (hover: none) {

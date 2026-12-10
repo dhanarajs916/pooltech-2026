@@ -7,6 +7,7 @@ interface AquaTiltCardProps {
   maxTilt?: number;
   liftPx?: number;
   shimmerIntensity?: 'subtle' | 'medium';
+  surfaceOverlay?: boolean;
 }
 
 export default function AquaTiltCard({
@@ -16,6 +17,7 @@ export default function AquaTiltCard({
   maxTilt = 3.2,
   liftPx = 2,
   shimmerIntensity = 'subtle',
+  surfaceOverlay = true,
 }: AquaTiltCardProps) {
   const cardRef = useRef<HTMLDivElement>(null);
   const rafRef = useRef<number | null>(null);
@@ -101,14 +103,16 @@ export default function AquaTiltCard({
       {children}
 
       {/* Soft cursor-following aqua caustic shimmer over card surface */}
-      <div
-        aria-hidden="true"
-        style={{
-          background: surfaceGlow,
-          opacity: 'var(--aqua-active, 0)',
-        }}
-        className={`pointer-events-none absolute inset-[1.2px] z-20 transition-opacity duration-200 ${shimmerClassName}`}
-      />
+      {surfaceOverlay && (
+        <div
+          aria-hidden="true"
+          style={{
+            background: surfaceGlow,
+            opacity: 'var(--aqua-active, 0)',
+          }}
+          className={`pointer-events-none absolute inset-[1.2px] z-20 transition-opacity duration-200 ${shimmerClassName}`}
+        />
+      )}
     </div>
   );
 }

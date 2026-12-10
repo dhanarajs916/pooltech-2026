@@ -103,6 +103,7 @@ export default function ServicesSection({
                   <AquaTiltCard
                     key={pillar.number}
                     maxTilt={3}
+                    surfaceOverlay={false}
                     className={`rounded-2xl p-[1.2px] ${
                       isSelected
                         ? 'bg-gradient-to-br from-[#007DF2] via-[#38A9F0] to-[#BAE6FD] shadow-md'
@@ -116,17 +117,23 @@ export default function ServicesSection({
                           prev === pillar.number ? null : pillar.number
                         )
                       }
-                      className="relative z-10 w-full h-full text-left rounded-[15px] bg-white/88 backdrop-blur-sm hover:bg-white/95 p-5 transition-colors cursor-pointer focus-visible:outline-2 focus-visible:outline-[#008CE6]"
+                      className="relative z-10 overflow-hidden w-full h-full text-left rounded-[15px] bg-white/92 hover:bg-white p-5 transition-colors cursor-pointer focus-visible:outline-2 focus-visible:outline-[#008CE6]"
                     >
-                      <span className="font-display text-4xl font-bold tabular-nums leading-none block bg-gradient-to-b from-[#0075EB] via-[#1C98EE] to-[#B8E3FC] bg-clip-text text-transparent">
-                        {Number(pillar.number)}
-                      </span>
-                      <h3 className="mt-2.5 font-sans text-sm font-semibold text-slate-900 leading-snug">
-                        {pillar.title}
-                      </h3>
-                      <p className="mt-1.5 text-[13px] text-slate-600 leading-relaxed">
-                        {pillar.summary}
-                      </p>
+                      <span
+                        aria-hidden="true"
+                        className="aqua-surface-shimmer pointer-events-none absolute inset-0 rounded-[inherit]"
+                      />
+                      <div className="relative z-10">
+                        <span className="font-display text-4xl font-bold tabular-nums leading-none block bg-gradient-to-b from-[#0075EB] via-[#1C98EE] to-[#B8E3FC] bg-clip-text text-transparent">
+                          {Number(pillar.number)}
+                        </span>
+                        <h3 className="mt-2.5 font-sans text-sm font-semibold text-slate-900 leading-snug">
+                          {pillar.title}
+                        </h3>
+                        <p className="mt-1.5 text-[13px] text-slate-600 leading-relaxed">
+                          {pillar.summary}
+                        </p>
+                      </div>
                     </button>
                   </AquaTiltCard>
                 );
@@ -143,6 +150,7 @@ export default function ServicesSection({
                     <AquaTiltCard
                       key={pillar.number}
                       maxTilt={3.2}
+                      surfaceOverlay={false}
                       className={`rounded-2xl p-[1.2px] ${
                         isSelected
                           ? 'bg-gradient-to-br from-[#007DF2] via-[#38A9F0] to-[#BAE6FD] shadow-md'
@@ -156,17 +164,23 @@ export default function ServicesSection({
                             prev === pillar.number ? null : pillar.number
                           )
                         }
-                        className="relative z-10 w-full h-full text-left rounded-[15px] bg-white/88 backdrop-blur-sm hover:bg-white/95 p-5 transition-colors cursor-pointer focus-visible:outline-2 focus-visible:outline-[#008CE6]"
+                        className="relative z-10 overflow-hidden w-full h-full text-left rounded-[15px] bg-white/92 hover:bg-white p-5 transition-colors cursor-pointer focus-visible:outline-2 focus-visible:outline-[#008CE6]"
                       >
-                        <span className="font-display text-4xl sm:text-[40px] font-bold tabular-nums leading-none block bg-gradient-to-b from-[#0075EB] via-[#1C98EE] to-[#B8E3FC] bg-clip-text text-transparent">
-                          {Number(pillar.number)}
-                        </span>
-                        <h3 className="mt-2.5 font-sans text-sm font-semibold text-slate-900 leading-snug">
-                          {pillar.title}
-                        </h3>
-                        <p className="mt-1.5 text-[13px] text-slate-600 leading-relaxed">
-                          {pillar.summary}
-                        </p>
+                        <span
+                          aria-hidden="true"
+                          className="aqua-surface-shimmer pointer-events-none absolute inset-0 rounded-[inherit]"
+                        />
+                        <div className="relative z-10">
+                          <span className="font-display text-4xl sm:text-[40px] font-bold tabular-nums leading-none block bg-gradient-to-b from-[#0075EB] via-[#1C98EE] to-[#B8E3FC] bg-clip-text text-transparent">
+                            {Number(pillar.number)}
+                          </span>
+                          <h3 className="mt-2.5 font-sans text-sm font-semibold text-slate-900 leading-snug">
+                            {pillar.title}
+                          </h3>
+                          <p className="mt-1.5 text-[13px] text-slate-600 leading-relaxed">
+                            {pillar.summary}
+                          </p>
+                        </div>
                       </button>
                     </AquaTiltCard>
                   );
@@ -253,6 +267,7 @@ export default function ServicesSection({
                     <AquaTiltCard
                       key={pillar.number}
                       maxTilt={3.2}
+                      surfaceOverlay={false}
                       className={`rounded-2xl p-[1.2px] ${
                         isSelected
                           ? 'bg-gradient-to-br from-[#007DF2] via-[#38A9F0] to-[#BAE6FD] shadow-md'
@@ -266,17 +281,23 @@ export default function ServicesSection({
                             prev === pillar.number ? null : pillar.number
                           )
                         }
-                        className="relative z-10 w-full h-full text-left rounded-[15px] bg-white/88 backdrop-blur-sm hover:bg-white/95 p-5 transition-colors cursor-pointer focus-visible:outline-2 focus-visible:outline-[#008CE6]"
+                        className="relative z-10 overflow-hidden w-full h-full text-left rounded-[15px] bg-white/92 hover:bg-white p-5 transition-colors cursor-pointer focus-visible:outline-2 focus-visible:outline-[#008CE6]"
                       >
-                        <span className="font-display text-4xl sm:text-[40px] font-bold tabular-nums leading-none block bg-gradient-to-b from-[#0075EB] via-[#1C98EE] to-[#B8E3FC] bg-clip-text text-transparent">
-                          {Number(pillar.number)}
-                        </span>
-                        <h3 className="mt-2.5 font-sans text-sm font-semibold text-slate-900 leading-snug">
-                          {pillar.title}
-                        </h3>
-                        <p className="mt-1.5 text-[13px] text-slate-600 leading-relaxed">
-                          {pillar.summary}
-                        </p>
+                        <span
+                          aria-hidden="true"
+                          className="aqua-surface-shimmer pointer-events-none absolute inset-0 rounded-[inherit]"
+                        />
+                        <div className="relative z-10">
+                          <span className="font-display text-4xl sm:text-[40px] font-bold tabular-nums leading-none block bg-gradient-to-b from-[#0075EB] via-[#1C98EE] to-[#B8E3FC] bg-clip-text text-transparent">
+                            {Number(pillar.number)}
+                          </span>
+                          <h3 className="mt-2.5 font-sans text-sm font-semibold text-slate-900 leading-snug">
+                            {pillar.title}
+                          </h3>
+                          <p className="mt-1.5 text-[13px] text-slate-600 leading-relaxed">
+                            {pillar.summary}
+                          </p>
+                        </div>
                       </button>
                     </AquaTiltCard>
                   );
