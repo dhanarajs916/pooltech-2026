@@ -1,5 +1,11 @@
 import { useState, useRef, useEffect } from 'react';
-import { motion, AnimatePresence } from 'motion/react';
+import {
+  motion,
+  AnimatePresence,
+  useScroll,
+  useTransform,
+  useReducedMotion,
+} from 'motion/react';
 import { Droplets } from 'lucide-react';
 import { HERO_SLIDES } from '../data/pooltechData';
 import WaterSplashCanvas from './WaterSplashCanvas';
@@ -12,10 +18,20 @@ interface HeroSectionProps {
 
 export default function HeroSection({ onConsultClick }: HeroSectionProps) {
   const heroRef = useRef<HTMLElement | null>(null);
+  const prefersReducedMotion = useReducedMotion();
   const [activeSlide, setActiveSlide] = useState(0);
   const [isPaused, setIsPaused] = useState(false);
   const [imgError, setImgError] = useState<Record<string, boolean>>({});
   const slide = HERO_SLIDES[activeSlide];
+
+  const { scrollYProgress } = useScroll({
+    target: heroRef,
+    offset: ['start start', 'end start'],
+  });
+  const bgY = useTransform(scrollYProgress, [0, 1], ['0%', '14%']);
+  const bgScale = useTransform(scrollYProgress, [0, 1], [1.0, 1.06]);
+  const logoY = useTransform(scrollYProgress, [0, 1], [0, -48]);
+  const logoOpacity = useTransform(scrollYProgress, [0, 0.72, 1], [1, 0.85, 0.15]);
 
   useEffect(() => {
     if (isPaused || HERO_SLIDES.length <= 1) return;
@@ -46,15 +62,25 @@ export default function HeroSection({ onConsultClick }: HeroSectionProps) {
       id="home"
       className="relative min-h-[100svh] sm:min-h-screen flex flex-col justify-between pt-20 sm:pt-24 pb-5 sm:pb-6 overflow-hidden bg-sky-950"
     >
-      {/* Hero Pool Swimmer Background (flipped right, watermark removed) */}
-      <img
-        src="./assets/pooltech/hero_swimmer.webp"
-        alt="Swimmer gliding across crystal clear blue swimming pool"
-        fetchPriority="high"
-        decoding="async"
-        referrerPolicy="no-referrer"
-        className="absolute inset-0 w-full h-full object-cover object-[58%_50%] md:object-center select-none pointer-events-none"
-      />
+      {/* Hero Pool Swimmer Background with Layered Depth Parallax */}
+      <motion.div
+        aria-hidden="true"
+        style={
+          prefersReducedMotion
+            ? undefined
+            : { y: bgY, scale: bgScale, willChange: 'transform' }
+        }
+        className="absolute inset-x-0 -top-[22%] -bottom-[6%] pointer-events-none select-none"
+      >
+        <img
+          src="./assets/pooltech/hero_swimmer.webp"
+          alt="Swimmer gliding across crystal clear blue swimming pool"
+          fetchPriority="high"
+          decoding="async"
+          referrerPolicy="no-referrer"
+          className="w-full h-full object-cover object-[58%_50%] md:object-center"
+        />
+      </motion.div>
       {/* Top gradient scrim extending downward for crisp logo & navbar legibility */}
       <div
         aria-hidden="true"
@@ -68,22 +94,32 @@ export default function HeroSection({ onConsultClick }: HeroSectionProps) {
       {/* Interactive Cursor Water Ripple & Light Splash Droplet Canvas */}
       <WaterSplashCanvas containerRef={heroRef} />
 
-      {/* Center Display Wordmark Matching Official Hero Composition */}
+      {/* Center Display Wordmark Matching Official Hero Composition (Floating Parallax Layer) */}
       <motion.div
-        initial={{ opacity: 0, y: 14 }}
-        animate={{ opacity: 1, y: 0 }}
-        transition={{ duration: 0.55, ease: [0.16, 1, 0.3, 1] }}
+        style={
+          prefersReducedMotion
+            ? undefined
+            : { y: logoY, opacity: logoOpacity, willChange: 'transform, opacity' }
+        }
         className="relative z-10 max-w-6xl mx-auto w-full px-4 sm:px-6 lg:px-8 flex-1 flex flex-col items-center justify-center py-6 sm:py-10 mt-2 sm:mt-4"
       >
-        <h1 className="sr-only">POOLTECH International</h1>
-        <div className="w-full max-w-3xl mx-auto flex justify-center">
-          <img
-            src="./assets/aistudio/herotext-new_74174a3a.webp"
-            alt="POOLTECH International"
-            referrerPolicy="no-referrer"
-            className="w-[92%] sm:w-[82%] max-w-[740px] h-auto object-contain select-none drop-shadow-[0_6px_24px_rgba(0,40,90,0.25)]"
-          />
-        </div>
+        <motion.div
+          initial={{ opacity: 0, y: 14 }}
+          animate={{ opacity: 1, y: 0 }}
+          transition={{ duration: 0.55, ease: [0.16, 1, 0.3, 1] }}
+          className="w-full"
+        >
+          <h1 className="sr-only">POOLTECH International</h1>
+          <div className="w-full max-w-3xl mx-auto flex justify-center">
+            <img
+              src="./assets/aistudio/herotext-new_74174a3a.webp"
+              alt="POOLTECH International"
+              decoding="async"
+              referrerPolicy="no-referrer"
+              className="w-[92%] sm:w-[82%] max-w-[740px] h-auto object-contain select-none drop-shadow-[0_6px_24px_rgba(0,40,90,0.25)]"
+            />
+          </div>
+        </motion.div>
       </motion.div>
 
       {/* Bottom Translucent Glass Showcase Bar + Scroll Mouse */}
