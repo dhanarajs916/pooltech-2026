@@ -10,6 +10,7 @@ import {
 } from 'lucide-react';
 import Reveal from './Reveal';
 import LazyImage from './LazyImage';
+import PoolWaterRipple from './PoolWaterRipple';
 
 export interface GalleryPhotoItem {
   id: string;
@@ -274,7 +275,7 @@ export default function GalleryPage({
                   className="group w-full text-left rounded-2xl p-[1.2px] bg-gradient-to-br from-[#38A9F0]/65 via-[#8FD3FA]/30 to-sky-100 shadow-sm hover:shadow-xl hover:shadow-sky-950/10 transition-all duration-200 cursor-pointer focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#008CE6]"
                 >
                   <div className="rounded-[15px] bg-white overflow-hidden">
-                    <div className="relative aspect-[16/10] w-full overflow-hidden bg-sky-100">
+                    <PoolWaterRipple className="aspect-[16/10] w-full overflow-hidden bg-sky-100">
                       {!imgErrors[item.id] ? (
                         <LazyImage
                           src={item.image}
@@ -295,13 +296,13 @@ export default function GalleryPage({
                       {/* Subtle Hover Expand Cue */}
                       <div
                         aria-hidden="true"
-                        className="absolute inset-0 bg-slate-950/0 group-hover:bg-slate-950/20 transition-colors duration-200 flex items-end justify-end p-3"
+                        className="absolute inset-0 z-10 bg-slate-950/0 group-hover:bg-slate-950/20 transition-colors duration-200 flex items-end justify-end p-3"
                       >
                         <span className="w-9 h-9 rounded-full bg-white/90 text-[#005A9C] inline-flex items-center justify-center opacity-0 translate-y-1 group-hover:opacity-100 group-hover:translate-y-0 transition-all duration-200 shadow-md">
                           <Maximize2 className="w-4 h-4" />
                         </span>
                       </div>
-                    </div>
+                    </PoolWaterRipple>
 
                     <div className="px-4 py-3.5 flex items-center justify-between gap-3">
                       <div className="min-w-0">

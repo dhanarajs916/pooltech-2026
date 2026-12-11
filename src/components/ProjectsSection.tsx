@@ -4,6 +4,7 @@ import { PROJECTS, type ProjectItem } from '../data/pooltechData';
 import Reveal from './Reveal';
 import AquaTiltCard from './AquaTiltCard';
 import LazyImage from './LazyImage';
+import PoolWaterRipple from './PoolWaterRipple';
 
 interface ProjectsSectionProps {
   onRequestSimilar: (projectName: string) => void;
@@ -87,7 +88,7 @@ export default function ProjectsSection({
                   </div>
 
                   {/* Vertical Oval Pool Photo Filled Both Sides & Bottom */}
-                  <div className="relative z-10 h-[345px] w-full rounded-t-[250px] overflow-hidden shrink-0">
+                  <PoolWaterRipple className="z-10 h-[345px] w-full rounded-t-[250px] overflow-hidden shrink-0">
                     {!imgErrors[project.id] ? (
                       <LazyImage
                         src={project.image}
@@ -104,7 +105,7 @@ export default function ProjectsSection({
                         <span className="text-xs font-semibold">{project.name}</span>
                       </div>
                     )}
-                  </div>
+                  </PoolWaterRipple>
                 </button>
               </AquaTiltCard>
             </Reveal>
