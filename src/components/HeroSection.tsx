@@ -1,4 +1,4 @@
-import { useState, useRef, useEffect } from 'react';
+import { useState, useRef, useEffect, useId, useCallback, type PointerEvent } from 'react';
 import {
   motion,
   AnimatePresence,
@@ -16,8 +16,29 @@ interface HeroSectionProps {
   onConsultClick: () => void;
 }
 
+const HERO_BANNER_IMAGE = './assets/aistudio/hero_swimmer_mosaic.webp';
+const HERO_BANNER_BACKUP = './assets/pooltech/hero_swimmer.webp';
+void HERO_BANNER_BACKUP;
+
 export default function HeroSection({ onConsultClick }: HeroSectionProps) {
   const heroRef = useRef<HTMLElement | null>(null);
+  const logoImgRef = useRef<HTMLImageElement | null>(null);
+  const turbulenceRef = useRef<SVGFETurbulenceElement | null>(null);
+  const displacementRef = useRef<SVGFEDisplacementMapElement | null>(null);
+  const logoAnimRef = useRef<{
+    rafId: number | null;
+    hovering: boolean;
+    scale: number;
+    targetScale: number;
+    lastMoveAt: number;
+  }>({
+    rafId: null,
+    hovering: false,
+    scale: 0,
+    targetScale: 0,
+    lastMoveAt: 0,
+  });
+  const filterId = `pooltech-logo-ripple-${useId().replace(/:/g, '')}`;
   const prefersReducedMotion = useReducedMotion();
   const [activeSlide, setActiveSlide] = useState(0);
   const [isPaused, setIsPaused] = useState(false);
@@ -28,8 +49,8 @@ export default function HeroSection({ onConsultClick }: HeroSectionProps) {
     target: heroRef,
     offset: ['start start', 'end start'],
   });
-  const bgY = useTransform(scrollYProgress, [0, 1], ['0%', '14%']);
-  const bgScale = useTransform(scrollYProgress, [0, 1], [1.0, 1.06]);
+  const bgY = useTransform(scrollYProgress, [0, 1], ['0%', '8%']);
+  const bgScale = useTransform(scrollYProgress, [0, 1], [1.0, 1.18]);
   const logoY = useTransform(scrollYProgress, [0, 1], [0, -48]);
   const logoOpacity = useTransform(scrollYProgress, [0, 0.72, 1], [1, 0.85, 0.15]);
 
@@ -48,6 +69,82 @@ export default function HeroSection({ onConsultClick }: HeroSectionProps) {
 
     return () => window.clearInterval(timer);
   }, [isPaused, activeSlide]);
+
+  useEffect(() => {
+    const animState = logoAnimRef.current;
+    return () => {
+      if (animState.rafId !== null) {
+        window.cancelAnimationFrame(animState.rafId);
+        animState.rafId = null;
+      }
+    };
+  }, []);
+
+  const stepLogoRipple = useCallback(
+    (now: number) => {
+      const state = logoAnimRef.current;
+      const img = logoImgRef.current;
+      const turb = turbulenceRef.current;
+      const disp = displacementRef.current;
+
+      if (!img || !turb || !disp) {
+        state.rafId = null;
+        return;
+      }
+
+      if (state.hovering) {
+        const idleMs = now - state.lastMoveAt;
+        state.targetScale = idleMs < 220 ? 4.6 : 2.4;
+      } else {
+        state.targetScale = 0;
+      }
+
+      state.scale += (state.targetScale - state.scale) * 0.12;
+
+      if (!state.hovering && state.scale <= 0.02) {
+        state.scale = 0;
+        disp.setAttribute('scale', '0');
+        state.rafId = null;
+        return;
+      }
+
+      const t = now * 0.002;
+      const freqX = (0.012 + Math.sin(t * 1.1) * 0.003).toFixed(4);
+      const freqY = (0.038 + Math.cos(t * 0.9) * 0.007).toFixed(4);
+
+      turb.setAttribute('baseFrequency', `${freqX} ${freqY}`);
+      disp.setAttribute('scale', state.scale.toFixed(2));
+
+      state.rafId = window.requestAnimationFrame(stepLogoRipple);
+    },
+    []
+  );
+
+  const startLogoRipple = useCallback(() => {
+    const state = logoAnimRef.current;
+    if (state.rafId === null) {
+      state.rafId = window.requestAnimationFrame(stepLogoRipple);
+    }
+  }, [stepLogoRipple]);
+
+  const handleLogoPointerMove = useCallback(
+    (e: PointerEvent<HTMLDivElement>) => {
+      if (e.pointerType === 'touch' || prefersReducedMotion) return;
+      if (typeof window !== 'undefined' && window.matchMedia('(hover: none)').matches) {
+        return;
+      }
+
+      logoAnimRef.current.hovering = true;
+      logoAnimRef.current.lastMoveAt = performance.now();
+      startLogoRipple();
+    },
+    [prefersReducedMotion, startLogoRipple]
+  );
+
+  const handleLogoPointerLeave = useCallback(() => {
+    logoAnimRef.current.hovering = false;
+    startLogoRipple();
+  }, [startLogoRipple]);
 
   const handleScrollDown = () => {
     const aboutEl = document.getElementById('about');
@@ -70,15 +167,15 @@ export default function HeroSection({ onConsultClick }: HeroSectionProps) {
             ? undefined
             : { y: bgY, scale: bgScale, willChange: 'transform' }
         }
-        className="absolute inset-x-0 -top-[22%] -bottom-[6%] pointer-events-none select-none"
+        className="absolute inset-0 origin-center pointer-events-none select-none"
       >
         <img
-          src="./assets/pooltech/hero_swimmer.webp"
-          alt="Swimmer gliding across crystal clear blue swimming pool"
+          src={HERO_BANNER_IMAGE}
+          alt="Swimmer gliding across crystal clear mosaic swimming pool framed by stone decking"
           fetchPriority="high"
           decoding="async"
           referrerPolicy="no-referrer"
-          className="w-full h-full object-cover object-[58%_50%] md:object-center"
+          className="w-full h-full object-cover object-[54%_50%] md:object-center"
         />
       </motion.div>
       {/* Top gradient scrim extending downward for crisp logo & navbar legibility */}
@@ -111,13 +208,60 @@ export default function HeroSection({ onConsultClick }: HeroSectionProps) {
         >
           <h1 className="sr-only">POOLTECH International</h1>
           <div className="w-full max-w-3xl mx-auto flex justify-center">
-            <img
-              src="./assets/aistudio/herotext-new_74174a3a.webp"
-              alt="POOLTECH International"
-              decoding="async"
-              referrerPolicy="no-referrer"
-              className="w-[92%] sm:w-[82%] max-w-[740px] h-auto object-contain select-none drop-shadow-[0_6px_24px_rgba(0,40,90,0.25)]"
-            />
+            <svg
+              aria-hidden="true"
+              className="absolute w-0 h-0 opacity-0 overflow-hidden pointer-events-none"
+            >
+              <defs>
+                <filter
+                  id={filterId}
+                  x="-8%"
+                  y="-14%"
+                  width="116%"
+                  height="128%"
+                  colorInterpolationFilters="sRGB"
+                >
+                  <feTurbulence
+                    ref={turbulenceRef}
+                    type="fractalNoise"
+                    baseFrequency="0.013 0.042"
+                    numOctaves="2"
+                    seed="4"
+                    result="waterNoise"
+                  />
+                  <feDisplacementMap
+                    ref={displacementRef}
+                    in="SourceGraphic"
+                    in2="waterNoise"
+                    scale="0"
+                    xChannelSelector="R"
+                    yChannelSelector="G"
+                  />
+                </filter>
+              </defs>
+            </svg>
+
+            <div
+              onPointerEnter={handleLogoPointerMove}
+              onPointerMove={handleLogoPointerMove}
+              onPointerLeave={handleLogoPointerLeave}
+              onPointerCancel={handleLogoPointerLeave}
+              className="relative w-[92%] sm:w-[82%] max-w-[740px] select-none drop-shadow-[0_6px_24px_rgba(0,40,90,0.28)]"
+            >
+              <img
+                ref={logoImgRef}
+                src="./assets/aistudio/herotext-new_74174a3a.webp"
+                alt="POOLTECH International"
+                decoding="async"
+                referrerPolicy="no-referrer"
+                style={
+                  prefersReducedMotion
+                    ? undefined
+                    : { filter: `url(#${filterId})` }
+                }
+                className="relative z-10 w-full h-auto object-contain select-none transform-gpu will-change-[filter]"
+              />
+            </div>
           </div>
         </motion.div>
       </motion.div>
