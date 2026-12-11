@@ -9,7 +9,6 @@ import {
 import { Droplets } from 'lucide-react';
 import { HERO_SLIDES } from '../data/pooltechData';
 import WaterSplashCanvas from './WaterSplashCanvas';
-import LazyImage from './LazyImage';
 
 interface HeroSectionProps {
   onExploreClick: () => void;
@@ -53,6 +52,13 @@ export default function HeroSection({ onConsultClick }: HeroSectionProps) {
   const bgScale = useTransform(scrollYProgress, [0, 1], [1.0, 1.18]);
   const logoY = useTransform(scrollYProgress, [0, 1], [0, -48]);
   const logoOpacity = useTransform(scrollYProgress, [0, 0.72, 1], [1, 0.85, 0.15]);
+
+  useEffect(() => {
+    HERO_SLIDES.forEach((item) => {
+      const preload = new Image();
+      preload.src = item.image;
+    });
+  }, []);
 
   useEffect(() => {
     if (isPaused || HERO_SLIDES.length <= 1) return;
@@ -280,55 +286,57 @@ export default function HeroSection({ onConsultClick }: HeroSectionProps) {
           onBlur={() => setIsPaused(false)}
           className="rounded-xl bg-sky-500/30 backdrop-blur-md border border-white/30 p-2 sm:p-2.5 shadow-xl overflow-hidden"
         >
-          <AnimatePresence mode="wait" initial={false}>
-            <motion.div
-              key={slide.id}
-              initial={{ opacity: 0, y: 6 }}
-              animate={{ opacity: 1, y: 0 }}
-              exit={{ opacity: 0, y: -6 }}
-              transition={{ duration: 0.35, ease: [0.22, 1, 0.36, 1] }}
-              onClick={onConsultClick}
-              role="button"
-              tabIndex={0}
-              onKeyDown={(e) => {
-                if (e.key === 'Enter' || e.key === ' ') {
-                  e.preventDefault();
-                  onConsultClick();
-                }
-              }}
-              className="flex flex-col sm:flex-row items-stretch sm:items-center gap-3 sm:gap-4 cursor-pointer focus-visible:outline-2 focus-visible:outline-white rounded-lg"
-            >
-              {/* Compact Thumbnail Image */}
-              <div className="w-full sm:w-44 h-28 sm:h-[84px] rounded-lg overflow-hidden bg-sky-900/50 relative shrink-0">
-                {!imgError[slide.id] ? (
-                  <LazyImage
-                    src={slide.image}
-                    alt={slide.imageAlt}
-                    loading="eager"
-                    wrapperClassName="w-full h-full"
-                    placeholderClassName="opacity-30"
-                    onError={() => setImgError((prev) => ({ ...prev, [slide.id]: true }))}
-                    className="w-full h-full object-cover"
-                  />
-                ) : (
-                  <div className="w-full h-full flex flex-col items-center justify-center bg-gradient-to-br from-sky-700 to-sky-900 text-sky-100 p-3 text-center">
-                    <Droplets className="w-5 h-5 mb-1 text-sky-300" aria-hidden="true" />
-                    <span className="text-[11px] font-medium">{slide.highlight}</span>
-                  </div>
-                )}
-              </div>
+          <div className="relative overflow-hidden rounded-lg">
+            <AnimatePresence mode="popLayout" initial={false}>
+              <motion.div
+                key={slide.id}
+                initial={{ opacity: 0, x: 28 }}
+                animate={{ opacity: 1, x: 0 }}
+                exit={{ opacity: 0, x: -28 }}
+                transition={{ duration: 0.42, ease: [0.22, 1, 0.36, 1] }}
+                onClick={onConsultClick}
+                role="button"
+                tabIndex={0}
+                onKeyDown={(e) => {
+                  if (e.key === 'Enter' || e.key === ' ') {
+                    e.preventDefault();
+                    onConsultClick();
+                  }
+                }}
+                className="w-full flex flex-col sm:flex-row items-stretch sm:items-center gap-3 sm:gap-4 cursor-pointer focus-visible:outline-2 focus-visible:outline-white rounded-lg"
+              >
+                {/* Compact Thumbnail Image (hidden on small mobile screens) */}
+                <div className="hidden sm:block sm:w-44 sm:h-[84px] rounded-lg overflow-hidden bg-sky-900/50 relative shrink-0">
+                  {!imgError[slide.id] ? (
+                    <img
+                      src={slide.image}
+                      alt={slide.imageAlt}
+                      loading="eager"
+                      decoding="async"
+                      referrerPolicy="no-referrer"
+                      onError={() => setImgError((prev) => ({ ...prev, [slide.id]: true }))}
+                      className="w-full h-full object-cover"
+                    />
+                  ) : (
+                    <div className="w-full h-full flex flex-col items-center justify-center bg-gradient-to-br from-sky-700 to-sky-900 text-sky-100 p-3 text-center">
+                      <Droplets className="w-5 h-5 mb-1 text-sky-300" aria-hidden="true" />
+                      <span className="text-[11px] font-medium">{slide.highlight}</span>
+                    </div>
+                  )}
+                </div>
 
-              {/* Compact Slide Content */}
-              <div className="flex-1 text-left px-1 sm:pr-2">
-                <h2 className="font-display text-sm sm:text-[15px] font-semibold text-white leading-snug text-balance">
-                  {slide.title}
-                </h2>
-                <p className="mt-0.5 text-xs text-white/90 leading-relaxed line-clamp-2">
-                  {slide.description}
-                </p>
-              </div>
-            </motion.div>
-          </AnimatePresence>
+                {/* Compact Slide Content */}
+                <div className="flex-1 text-left px-2 py-1.5 sm:py-0 sm:px-1 sm:pr-2">
+                  <h2 className="font-display text-sm sm:text-[15px] font-semibold text-white leading-snug text-balance">
+                    {slide.title}
+                  </h2>
+                  <p className="mt-0.5 text-xs text-white/90 leading-relaxed line-clamp-2">
+                    {slide.description}
+                  </p>
+                </div>
+              </motion.div>
+            </AnimatePresence>
+          </div>
         </div>
 
         {/* Carousel Dot Indicators */}
