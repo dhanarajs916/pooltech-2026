@@ -3,6 +3,7 @@ import { MapPin, X, ArrowRight, Droplets } from 'lucide-react';
 import { PROJECTS, type ProjectItem } from '../data/pooltechData';
 import Reveal from './Reveal';
 import AquaTiltCard from './AquaTiltCard';
+import LazyImage from './LazyImage';
 
 interface ProjectsSectionProps {
   onRequestSimilar: (projectName: string) => void;
@@ -69,6 +70,8 @@ export default function ProjectsSection({
                     src="./assets/aistudio/amazing-work-cardbg_5e601ac7.webp"
                     alt=""
                     aria-hidden="true"
+                    loading="lazy"
+                    decoding="async"
                     referrerPolicy="no-referrer"
                     className="absolute inset-0 w-full h-full object-cover pointer-events-none select-none"
                   />
@@ -86,10 +89,10 @@ export default function ProjectsSection({
                   {/* Vertical Oval Pool Photo Filled Both Sides & Bottom */}
                   <div className="relative z-10 h-[345px] w-full rounded-t-[250px] overflow-hidden shrink-0">
                     {!imgErrors[project.id] ? (
-                      <img
+                      <LazyImage
                         src={project.image}
                         alt={project.imageAlt}
-                        referrerPolicy="no-referrer"
+                        wrapperClassName="w-full h-full"
                         onError={() =>
                           setImgErrors((prev) => ({ ...prev, [project.id]: true }))
                         }
@@ -138,10 +141,11 @@ export default function ProjectsSection({
           >
             <div className="grid grid-cols-1 sm:grid-cols-12 items-stretch">
               <div className="sm:col-span-5 bg-sky-100 min-h-[220px]">
-                <img
+                <LazyImage
                   src={selectedProject.image}
                   alt={selectedProject.imageAlt}
-                  referrerPolicy="no-referrer"
+                  loading="eager"
+                  wrapperClassName="w-full h-full"
                   className="w-full h-full object-cover scale-105"
                 />
               </div>

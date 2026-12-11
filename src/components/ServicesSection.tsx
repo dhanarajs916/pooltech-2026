@@ -24,6 +24,8 @@ export default function ServicesSection({
         src="./assets/aistudio/bg_8b50b7e8.webp"
         alt=""
         aria-hidden="true"
+        loading="lazy"
+        decoding="async"
         referrerPolicy="no-referrer"
         className="absolute inset-x-0 bottom-0 w-full h-[90%] sm:h-[86%] object-fill origin-bottom animate-wave-swell pointer-events-none select-none"
       />

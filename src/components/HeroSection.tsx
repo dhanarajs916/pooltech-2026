@@ -1,8 +1,9 @@
-import { useState, useRef } from 'react';
-import { motion } from 'motion/react';
-import { ChevronLeft, ChevronRight, Droplets } from 'lucide-react';
+import { useState, useRef, useEffect } from 'react';
+import { motion, AnimatePresence } from 'motion/react';
+import { Droplets } from 'lucide-react';
 import { HERO_SLIDES } from '../data/pooltechData';
 import WaterSplashCanvas from './WaterSplashCanvas';
+import LazyImage from './LazyImage';
 
 interface HeroSectionProps {
   onExploreClick: () => void;
@@ -12,16 +13,25 @@ interface HeroSectionProps {
 export default function HeroSection({ onConsultClick }: HeroSectionProps) {
   const heroRef = useRef<HTMLElement | null>(null);
   const [activeSlide, setActiveSlide] = useState(0);
+  const [isPaused, setIsPaused] = useState(false);
   const [imgError, setImgError] = useState<Record<string, boolean>>({});
   const slide = HERO_SLIDES[activeSlide];
 
-  const prevSlide = () => {
-    setActiveSlide((prev) => (prev - 1 + HERO_SLIDES.length) % HERO_SLIDES.length);
-  };
+  useEffect(() => {
+    if (isPaused || HERO_SLIDES.length <= 1) return;
+    if (
+      typeof window !== 'undefined' &&
+      window.matchMedia('(prefers-reduced-motion: reduce)').matches
+    ) {
+      return;
+    }
 
-  const nextSlide = () => {
-    setActiveSlide((prev) => (prev + 1) % HERO_SLIDES.length);
-  };
+    const timer = window.setInterval(() => {
+      setActiveSlide((prev) => (prev + 1) % HERO_SLIDES.length);
+    }, 4500);
+
+    return () => window.clearInterval(timer);
+  }, [isPaused, activeSlide]);
 
   const handleScrollDown = () => {
     const aboutEl = document.getElementById('about');
@@ -40,6 +50,8 @@ export default function HeroSection({ onConsultClick }: HeroSectionProps) {
       <img
         src="./assets/pooltech/hero_swimmer.webp"
         alt="Swimmer gliding across crystal clear blue swimming pool"
+        fetchPriority="high"
+        decoding="async"
         referrerPolicy="no-referrer"
         className="absolute inset-0 w-full h-full object-cover object-[58%_50%] md:object-center select-none pointer-events-none"
       />
@@ -74,47 +86,60 @@ export default function HeroSection({ onConsultClick }: HeroSectionProps) {
         </div>
       </motion.div>
 
-      {/* Bottom Translucent Glass Showcase Bar + Carousel Dots + Scroll Mouse */}
+      {/* Bottom Translucent Glass Showcase Bar + Scroll Mouse */}
       <motion.div
         initial={{ opacity: 0, y: 16 }}
         animate={{ opacity: 1, y: 0 }}
         transition={{ duration: 0.55, delay: 0.12, ease: [0.16, 1, 0.3, 1] }}
         className="relative z-10 max-w-[740px] mx-auto w-full px-4 sm:px-6"
       >
-        <div className="rounded-xl bg-sky-500/30 backdrop-blur-md border border-white/30 p-2 sm:p-2.5 shadow-xl">
-          <div className="flex flex-col sm:flex-row items-stretch sm:items-center gap-3 sm:gap-4">
-            {/* Compact Thumbnail Image */}
-            <div className="w-full sm:w-44 h-28 sm:h-[84px] rounded-lg overflow-hidden bg-sky-900/50 relative shrink-0">
-              {!imgError[slide.id] ? (
-                <img
-                  src={slide.image}
-                  alt={slide.imageAlt}
-                  referrerPolicy="no-referrer"
-                  onError={() => setImgError((prev) => ({ ...prev, [slide.id]: true }))}
-                  className="w-full h-full object-cover"
-                />
-              ) : (
-                <div className="w-full h-full flex flex-col items-center justify-center bg-gradient-to-br from-sky-700 to-sky-900 text-sky-100 p-3 text-center">
-                  <Droplets className="w-5 h-5 mb-1 text-sky-300" aria-hidden="true" />
-                  <span className="text-[11px] font-medium">{slide.highlight}</span>
-                </div>
-              )}
-            </div>
+        <div
+          onMouseEnter={() => setIsPaused(true)}
+          onMouseLeave={() => setIsPaused(false)}
+          onFocus={() => setIsPaused(true)}
+          onBlur={() => setIsPaused(false)}
+          className="rounded-xl bg-sky-500/30 backdrop-blur-md border border-white/30 p-2 sm:p-2.5 shadow-xl overflow-hidden"
+        >
+          <AnimatePresence mode="wait" initial={false}>
+            <motion.div
+              key={slide.id}
+              initial={{ opacity: 0, y: 6 }}
+              animate={{ opacity: 1, y: 0 }}
+              exit={{ opacity: 0, y: -6 }}
+              transition={{ duration: 0.35, ease: [0.22, 1, 0.36, 1] }}
+              onClick={onConsultClick}
+              role="button"
+              tabIndex={0}
+              onKeyDown={(e) => {
+                if (e.key === 'Enter' || e.key === ' ') {
+                  e.preventDefault();
+                  onConsultClick();
+                }
+              }}
+              className="flex flex-col sm:flex-row items-stretch sm:items-center gap-3 sm:gap-4 cursor-pointer focus-visible:outline-2 focus-visible:outline-white rounded-lg"
+            >
+              {/* Compact Thumbnail Image */}
+              <div className="w-full sm:w-44 h-28 sm:h-[84px] rounded-lg overflow-hidden bg-sky-900/50 relative shrink-0">
+                {!imgError[slide.id] ? (
+                  <LazyImage
+                    src={slide.image}
+                    alt={slide.imageAlt}
+                    loading="eager"
+                    wrapperClassName="w-full h-full"
+                    placeholderClassName="opacity-30"
+                    onError={() => setImgError((prev) => ({ ...prev, [slide.id]: true }))}
+                    className="w-full h-full object-cover"
+                  />
+                ) : (
+                  <div className="w-full h-full flex flex-col items-center justify-center bg-gradient-to-br from-sky-700 to-sky-900 text-sky-100 p-3 text-center">
+                    <Droplets className="w-5 h-5 mb-1 text-sky-300" aria-hidden="true" />
+                    <span className="text-[11px] font-medium">{slide.highlight}</span>
+                  </div>
+                )}
+              </div>
 
-            {/* Compact Slide Content */}
-            <div className="flex-1 flex items-center justify-between gap-2.5 text-left px-1 sm:pr-1.5">
-              <div
-                onClick={onConsultClick}
-                role="button"
-                tabIndex={0}
-                onKeyDown={(e) => {
-                  if (e.key === 'Enter' || e.key === ' ') {
-                    e.preventDefault();
-                    onConsultClick();
-                  }
-                }}
-                className="cursor-pointer focus-visible:outline-2 focus-visible:outline-white rounded-md"
-              >
+              {/* Compact Slide Content */}
+              <div className="flex-1 text-left px-1 sm:pr-2">
                 <h2 className="font-display text-sm sm:text-[15px] font-semibold text-white leading-snug text-balance">
                   {slide.title}
                 </h2>
@@ -122,27 +147,8 @@ export default function HeroSection({ onConsultClick }: HeroSectionProps) {
                   {slide.description}
                 </p>
               </div>
-
-              <div className="hidden md:flex items-center gap-1 shrink-0">
-                <button
-                  type="button"
-                  onClick={prevSlide}
-                  aria-label="Previous slide"
-                  className="w-7 h-7 rounded-full bg-white/15 hover:bg-white/30 text-white inline-flex items-center justify-center transition-colors cursor-pointer focus-visible:outline-2 focus-visible:outline-white"
-                >
-                  <ChevronLeft className="w-3.5 h-3.5" />
-                </button>
-                <button
-                  type="button"
-                  onClick={nextSlide}
-                  aria-label="Next slide"
-                  className="w-7 h-7 rounded-full bg-white/15 hover:bg-white/30 text-white inline-flex items-center justify-center transition-colors cursor-pointer focus-visible:outline-2 focus-visible:outline-white"
-                >
-                  <ChevronRight className="w-3.5 h-3.5" />
-                </button>
-              </div>
-            </div>
-          </div>
+            </motion.div>
+          </AnimatePresence>
         </div>
 
         {/* Carousel Dot Indicators */}

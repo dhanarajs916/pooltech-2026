@@ -16,6 +16,8 @@ export default function Footer({ onNavigate }: FooterProps) {
         src="./assets/aistudio/footerbg_2540d7c3.webp"
         alt=""
         aria-hidden="true"
+        loading="lazy"
+        decoding="async"
         referrerPolicy="no-referrer"
         className="absolute inset-0 w-full h-full object-cover object-top pointer-events-none select-none"
       />

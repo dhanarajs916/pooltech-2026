@@ -15,6 +15,7 @@ import {
   PhoneCall,
 } from 'lucide-react';
 import Reveal from './Reveal';
+import LazyImage from './LazyImage';
 
 interface ServicesPageProps {
   onNavigateHome: () => void;
@@ -326,10 +327,10 @@ export default function ServicesPage({
                 <div className="h-full rounded-2xl p-[1.2px] bg-gradient-to-br from-[#38A9F0]/70 via-[#8FD3FA]/30 to-white/60 shadow-sm">
                   <div className="h-full rounded-[15px] bg-white overflow-hidden flex flex-col">
                     <div className="h-44 overflow-hidden bg-sky-100">
-                      <img
+                      <LazyImage
                         src={pool.image}
                         alt={pool.imageAlt}
-                        referrerPolicy="no-referrer"
+                        wrapperClassName="w-full h-full"
                         className="w-full h-full object-cover object-center transition-transform duration-300 hover:scale-105"
                       />
                     </div>

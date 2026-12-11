@@ -12,6 +12,7 @@ import {
 } from 'lucide-react';
 import { SERVICE_PILLARS } from '../data/pooltechData';
 import Reveal from './Reveal';
+import LazyImage from './LazyImage';
 
 interface AboutPageProps {
   onNavigateHome: () => void;
@@ -205,10 +206,10 @@ export default function AboutPage({
               <figure className="rounded-2xl p-[1.2px] bg-gradient-to-br from-[#38A9F0]/70 via-[#8FD3FA]/30 to-sky-100 shadow-lg shadow-sky-950/5">
                 <div className="h-full rounded-[15px] bg-white overflow-hidden flex flex-col">
                   <div className="h-56 sm:h-64 overflow-hidden">
-                    <img
+                    <LazyImage
                       src="./assets/aistudio/IMG-20261208-WA0543_842e6375.webp"
                       alt="Luxury white villa courtyard swimming pool with date palms and timber decking"
-                      referrerPolicy="no-referrer"
+                      wrapperClassName="w-full h-full"
                       className="w-full h-full object-cover"
                     />
                   </div>
@@ -224,10 +225,10 @@ export default function AboutPage({
               <figure className="rounded-2xl p-[1.2px] bg-gradient-to-br from-[#38A9F0]/70 via-[#8FD3FA]/30 to-sky-100 shadow-lg shadow-sky-950/5 sm:mt-6">
                 <div className="h-full rounded-[15px] bg-white overflow-hidden flex flex-col">
                   <div className="h-56 sm:h-64 overflow-hidden">
-                    <img
+                    <LazyImage
                       src="./assets/aistudio/IMG-20261208-WA0545_1f8e9a50.webp"
                       alt="Traditional Kerala courtyard swimming pool with terracotta roofs at dusk"
-                      referrerPolicy="no-referrer"
+                      wrapperClassName="w-full h-full"
                       className="w-full h-full object-cover"
                     />
                   </div>
@@ -394,6 +395,8 @@ export default function AboutPage({
                       <img
                         src="./assets/aistudio/oman_1_b6f21816.webp"
                         alt="Oman"
+                        loading="lazy"
+                        decoding="async"
                         referrerPolicy="no-referrer"
                         className="w-9 h-9 rounded-full object-cover shrink-0 shadow-sm"
                       />
@@ -444,6 +447,8 @@ export default function AboutPage({
                       <img
                         src="./assets/aistudio/flag_1_6ce00f70.webp"
                         alt="India"
+                        loading="lazy"
+                        decoding="async"
                         referrerPolicy="no-referrer"
                         className="w-9 h-9 rounded-full object-cover shrink-0 shadow-sm"
                       />

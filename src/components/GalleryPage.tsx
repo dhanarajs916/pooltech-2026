@@ -9,6 +9,7 @@ import {
   Droplets,
 } from 'lucide-react';
 import Reveal from './Reveal';
+import LazyImage from './LazyImage';
 
 export interface GalleryPhotoItem {
   id: string;
@@ -275,11 +276,10 @@ export default function GalleryPage({
                   <div className="rounded-[15px] bg-white overflow-hidden">
                     <div className="relative aspect-[16/10] w-full overflow-hidden bg-sky-100">
                       {!imgErrors[item.id] ? (
-                        <img
+                        <LazyImage
                           src={item.image}
                           alt={item.alt}
-                          loading="lazy"
-                          referrerPolicy="no-referrer"
+                          wrapperClassName="w-full h-full"
                           onError={() =>
                             setImgErrors((prev) => ({ ...prev, [item.id]: true }))
                           }
@@ -366,10 +366,12 @@ export default function GalleryPage({
             >
               {/* Lightbox Image Stage */}
               <div className="relative bg-slate-950 aspect-[16/10] max-h-[72vh] w-full flex items-center justify-center overflow-hidden">
-                <img
+                <LazyImage
                   src={activePhoto.image}
                   alt={activePhoto.alt}
-                  referrerPolicy="no-referrer"
+                  loading="eager"
+                  wrapperClassName="w-full h-full"
+                  placeholderClassName="opacity-20"
                   className="w-full h-full object-contain"
                 />
 

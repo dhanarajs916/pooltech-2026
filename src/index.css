@@ -160,6 +160,26 @@
   transition: opacity 200ms ease;
 }
 
+@keyframes lazyShimmerSweep {
+  0% {
+    background-position: 200% 0;
+  }
+  100% {
+    background-position: -200% 0;
+  }
+}
+
+.lazy-shimmer-bg {
+  background: linear-gradient(
+    110deg,
+    #e0f2fe 8%,
+    #f0f9ff 24%,
+    #e0f2fe 40%
+  );
+  background-size: 200% 100%;
+  animation: lazyShimmerSweep 1.5s ease-in-out infinite;
+}
+
 @media (hover: none) {
   .aqua-tilt-card {
     transform: none;
@@ -174,6 +194,10 @@
   .aqua-tilt-card {
     transform: none;
     transition: none;
+  }
+
+  .lazy-shimmer-bg {
+    animation: none;
   }
 
   .animate-wave-slow,

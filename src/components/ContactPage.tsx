@@ -278,6 +278,8 @@ export default function ContactPage({
               src="./assets/aistudio/IMG-20261208-WA0547_e168654d.webp"
               alt=""
               aria-hidden="true"
+              loading="lazy"
+              decoding="async"
               referrerPolicy="no-referrer"
               className="absolute inset-0 w-full h-full object-cover object-center"
             />
@@ -582,6 +584,8 @@ export default function ContactPage({
                       <img
                         src="./assets/aistudio/oman_1_b6f21816.webp"
                         alt="Oman"
+                        loading="lazy"
+                        decoding="async"
                         referrerPolicy="no-referrer"
                         className="w-9 h-9 rounded-full object-cover shrink-0 shadow-sm"
                       />
@@ -636,6 +640,8 @@ export default function ContactPage({
                       <img
                         src="./assets/aistudio/flag_1_6ce00f70.webp"
                         alt="India"
+                        loading="lazy"
+                        decoding="async"
                         referrerPolicy="no-referrer"
                         className="w-9 h-9 rounded-full object-cover shrink-0 shadow-sm"
                       />

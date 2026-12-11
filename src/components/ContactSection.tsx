@@ -137,6 +137,8 @@ export default function ContactSection({ onOpenContactPage }: ContactSectionProp
         src="./assets/aistudio/contact-bg_f528e599.webp"
         alt=""
         aria-hidden="true"
+        loading="lazy"
+        decoding="async"
         referrerPolicy="no-referrer"
         className="absolute inset-0 w-full h-full object-fill pointer-events-none select-none"
       />
@@ -166,6 +168,8 @@ export default function ContactSection({ onOpenContactPage }: ContactSectionProp
               src="./assets/aistudio/contact-sidebg_70e1037d.webp"
               alt=""
               aria-hidden="true"
+              loading="lazy"
+              decoding="async"
               referrerPolicy="no-referrer"
               className="absolute inset-0 w-full h-full object-cover object-center"
             />
@@ -284,6 +288,8 @@ export default function ContactSection({ onOpenContactPage }: ContactSectionProp
                         src="./assets/aistudio/oman_1_b6f21816.webp"
                         alt=""
                         aria-hidden="true"
+                        loading="lazy"
+                        decoding="async"
                         referrerPolicy="no-referrer"
                         className="w-6 h-6 rounded-full object-cover shrink-0"
                       />
@@ -307,6 +313,8 @@ export default function ContactSection({ onOpenContactPage }: ContactSectionProp
                         src="./assets/aistudio/flag_1_6ce00f70.webp"
                         alt=""
                         aria-hidden="true"
+                        loading="lazy"
+                        decoding="async"
                         referrerPolicy="no-referrer"
                         className="w-6 h-6 rounded-full object-cover shrink-0"
                       />
