@@ -16,6 +16,7 @@ interface HeroSectionProps {
 }
 
 const HERO_BANNER_IMAGE = './assets/aistudio/hero_swimmer_mosaic.webp';
+const HERO_BANNER_MOBILE = './assets/aistudio/hero_swimmer_mosaic_mobile.webp';
 const HERO_BANNER_BACKUP = './assets/pooltech/hero_swimmer.webp';
 void HERO_BANNER_BACKUP;
 
@@ -54,6 +55,14 @@ export default function HeroSection({ onConsultClick }: HeroSectionProps) {
   const logoOpacity = useTransform(scrollYProgress, [0, 0.72, 1], [1, 0.85, 0.15]);
 
   useEffect(() => {
+    // Only preload slide thumbnails on tablet/desktop where the thumbnail is visible
+    if (
+      typeof window !== 'undefined' &&
+      window.matchMedia &&
+      !window.matchMedia('(min-width: 640px)').matches
+    ) {
+      return;
+    }
     HERO_SLIDES.forEach((item) => {
       const preload = new Image();
       preload.src = item.image;
@@ -177,6 +186,8 @@ export default function HeroSection({ onConsultClick }: HeroSectionProps) {
       >
         <img
           src={HERO_BANNER_IMAGE}
+          srcSet={`${HERO_BANNER_MOBILE} 960w, ${HERO_BANNER_IMAGE} 1920w`}
+          sizes="100vw"
           alt="Swimmer gliding across crystal clear mosaic swimming pool framed by stone decking"
           fetchPriority="high"
           decoding="async"
@@ -258,6 +269,8 @@ export default function HeroSection({ onConsultClick }: HeroSectionProps) {
                 ref={logoImgRef}
                 src="./assets/aistudio/herotext-new_74174a3a.webp"
                 alt="POOLTECH International"
+                fetchPriority="high"
+                loading="eager"
                 decoding="async"
                 referrerPolicy="no-referrer"
                 style={
@@ -311,7 +324,7 @@ export default function HeroSection({ onConsultClick }: HeroSectionProps) {
                     <img
                       src={slide.image}
                       alt={slide.imageAlt}
-                      loading="eager"
+                      loading="lazy"
                       decoding="async"
                       referrerPolicy="no-referrer"
                       onError={() => setImgError((prev) => ({ ...prev, [slide.id]: true }))}

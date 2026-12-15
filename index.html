@@ -140,12 +140,36 @@
       }
     </script>
 
+    <!-- Preload Above-the-Fold Hero Assets for Fast LCP -->
+    <link
+      rel="preload"
+      as="image"
+      href="./assets/aistudio/herotext-new_74174a3a.webp"
+      fetchpriority="high"
+    />
+    <link
+      rel="preload"
+      as="image"
+      href="./assets/aistudio/hero_swimmer_mosaic.webp"
+      imagesrcset="./assets/aistudio/hero_swimmer_mosaic_mobile.webp 960w, ./assets/aistudio/hero_swimmer_mosaic.webp 1920w"
+      imagesizes="100vw"
+      fetchpriority="high"
+    />
+
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
     <link
+      rel="preload"
+      as="style"
       href="https://fonts.googleapis.com/css2?family=Outfit:wght@500;600;700;800&family=Plus+Jakarta+Sans:wght@400;500;600;700&family=Poppins:wght@400;500;600;700&display=swap"
-      rel="stylesheet"
+      onload="this.onload=null;this.rel='stylesheet'"
     />
+    <noscript>
+      <link
+        href="https://fonts.googleapis.com/css2?family=Outfit:wght@500;600;700;800&family=Plus+Jakarta+Sans:wght@400;500;600;700&family=Poppins:wght@400;500;600;700&display=swap"
+        rel="stylesheet"
+      />
+    </noscript>
   </head>
   <body class="bg-white text-slate-800 antialiased selection:bg-sky-200 selection:text-sky-950">
     <div id="root"></div>

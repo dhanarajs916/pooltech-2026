@@ -137,7 +137,7 @@ describe('PoolTech International — Automated Smoke & Sanity Suite', () => {
 
     await user.click(within(nav).getByText('Gallery'));
     expect(
-      screen.getByRole('heading', {
+      await screen.findByRole('heading', {
         level: 1,
         name: /Constructed Pools & Aquatic Portfolio/i,
       })
@@ -145,7 +145,7 @@ describe('PoolTech International — Automated Smoke & Sanity Suite', () => {
 
     await user.click(within(nav).getByText('Contact Us'));
     expect(
-      screen.getByRole('heading', {
+      await screen.findByRole('heading', {
         level: 1,
         name: /Contact Our Friendly Team/i,
       })
@@ -206,7 +206,8 @@ describe('PoolTech International — Automated Smoke & Sanity Suite', () => {
     await user.click(within(nav).getByText('Contact Us'));
 
     // Submit empty form -> expect validation errors
-    await user.click(screen.getByRole('button', { name: /^Submit$/i }));
+    const submitBtn = await screen.findByRole('button', { name: /^Submit$/i });
+    await user.click(submitBtn);
     expect(screen.getByText(/Please enter your name\./i)).toBeInTheDocument();
     expect(
       screen.getByText(/Please enter your email address\./i)

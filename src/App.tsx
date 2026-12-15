@@ -1,4 +1,12 @@
-import { useState, useEffect, useLayoutEffect, useCallback, useRef } from 'react';
+import {
+  useState,
+  useEffect,
+  useLayoutEffect,
+  useCallback,
+  useRef,
+  lazy,
+  Suspense,
+} from 'react';
 import { MotionConfig } from 'motion/react';
 import Navbar from './components/Navbar';
 import HeroSection from './components/HeroSection';
@@ -6,12 +14,13 @@ import ServicesSection from './components/ServicesSection';
 import ProjectsSection from './components/ProjectsSection';
 import TestimonialsSection from './components/TestimonialsSection';
 import ContactSection from './components/ContactSection';
-import AboutPage from './components/AboutPage';
-import GalleryPage from './components/GalleryPage';
-import ServicesPage from './components/ServicesPage';
-import ContactPage from './components/ContactPage';
 import Footer from './components/Footer';
 import ScrollControls from './components/ScrollControls';
+
+const AboutPage = lazy(() => import('./components/AboutPage'));
+const GalleryPage = lazy(() => import('./components/GalleryPage'));
+const ServicesPage = lazy(() => import('./components/ServicesPage'));
+const ContactPage = lazy(() => import('./components/ContactPage'));
 
 type PageView = 'home' | 'about' | 'gallery' | 'services' | 'contact';
 
@@ -217,34 +226,42 @@ export default function App() {
         <Navbar activeSection={page} onNavigate={navigateTo} />
         <main className="flex-1">
           {page === 'about' ? (
-            <AboutPage
-              onNavigateHome={() => navigateTo('#home')}
-              onExploreWork={() => navigateTo('#gallery')}
-              onStartConsultation={(topic) => handleConsultClick(topic)}
-            />
+            <Suspense fallback={<div className="min-h-[60vh] bg-white" aria-busy="true" />}>
+              <AboutPage
+                onNavigateHome={() => navigateTo('#home')}
+                onExploreWork={() => navigateTo('#gallery')}
+                onStartConsultation={(topic) => handleConsultClick(topic)}
+              />
+            </Suspense>
           ) : page === 'gallery' ? (
-            <GalleryPage
-              onNavigateHome={() => navigateTo('#home')}
-              onRequestConsultation={(topic) =>
-                handleConsultClick(topic, 'Complete Pool Construction & Technical Support')
-              }
-            />
+            <Suspense fallback={<div className="min-h-[60vh] bg-white" aria-busy="true" />}>
+              <GalleryPage
+                onNavigateHome={() => navigateTo('#home')}
+                onRequestConsultation={(topic) =>
+                  handleConsultClick(topic, 'Complete Pool Construction & Technical Support')
+                }
+              />
+            </Suspense>
           ) : page === 'services' ? (
-            <ServicesPage
-              onNavigateHome={() => navigateTo('#home')}
-              onExploreWork={() => navigateTo('#gallery')}
-              onRequestConsultation={(topic, serviceCategory) =>
-                handleConsultClick(topic, serviceCategory)
-              }
-            />
+            <Suspense fallback={<div className="min-h-[60vh] bg-white" aria-busy="true" />}>
+              <ServicesPage
+                onNavigateHome={() => navigateTo('#home')}
+                onExploreWork={() => navigateTo('#gallery')}
+                onRequestConsultation={(topic, serviceCategory) =>
+                  handleConsultClick(topic, serviceCategory)
+                }
+              />
+            </Suspense>
           ) : page === 'contact' ? (
-            <ContactPage
-              prefilledSubject={contactPreset.subject}
-              prefilledService={contactPreset.service}
-              scrollToForm={contactPreset.scrollToForm}
-              selectionKey={contactPreset.key}
-              onNavigateHome={() => navigateTo('#home')}
-            />
+            <Suspense fallback={<div className="min-h-[60vh] bg-white" aria-busy="true" />}>
+              <ContactPage
+                prefilledSubject={contactPreset.subject}
+                prefilledService={contactPreset.service}
+                scrollToForm={contactPreset.scrollToForm}
+                selectionKey={contactPreset.key}
+                onNavigateHome={() => navigateTo('#home')}
+              />
+            </Suspense>
           ) : (
             <>
               <HeroSection
